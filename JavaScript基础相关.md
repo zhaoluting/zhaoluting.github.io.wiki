@@ -1,3 +1,5 @@
+
+
 ## 数据类型相关
 参考：[js中判断数据类型的四种方法](https://blog.csdn.net/liwenfei123/article/details/77978027)
 ### 分类
@@ -10,7 +12,7 @@ undefined表示一个变量声明了没有初始化(赋值)；
 ### 判断方法
 #### typeof 判断值类型
 typeof 返回一个表示数据类型的字符串，但只能区分基本类型，对于引用类型都会统一返回'object'。
-```
+```javascript
 typeof '';             // string
 typeof 1;              // number
 typeof Symbol();       // symbol
@@ -29,7 +31,7 @@ instanceof运算符可以用来判断某个构造函数的prototype属性是否�
 - instanceof 不能获取对象的具体类型。
 - 如果网页中包含多个框架，就存在两个以上不同的全局执行环境，从而存在两个以上不同版本的构造函数。如果从一个框架向另一框架传入一数组，那么传入的数组与在第二个框架中原生创建的数组分别具有各自不同的构造函数。为了解决这个问题，可以使用Array.isArray() 方法。
 
-```
+```javascript
 function Person(){};
 new Person() instanceof Person; //true
 new Person() instanceof Object; //true
@@ -43,7 +45,7 @@ new Date() instanceof Object;   //true
 
 #### toString （推荐）
 toString是Object原型对象上的一个方法，该方法默认返回toString运行时this指向的对象类型，基本上所有对象的类型都可以通过这个方法获取到。 
-```
+```javascript
 Object.prototype.toString.call('') ;         // [object String]
 Object.prototype.toString.call(null) ;       // [object Null]
 Object.prototype.toString.call(new Date()) ; // [object Date]
@@ -55,7 +57,7 @@ Object.prototype.toString.call(window) ;     //[object global] window是全局�
 #### constructor
 constructor是原型对象的属性指向构造函数。当一个函数F被定义时，JS引擎会为F添加prototype原型，然后再在 prototype上添加一个 constructor 属性，并让其指向 F 的引用。
 
-```
+```javascript
 ''.constructor === String               //true
 new Number(1).constructor === Number    //true
 new Date().constructor === Date         //true
@@ -71,7 +73,7 @@ document.constructor === HTMLDocument   //true
 - jquery.type() 基于ES5的Object.prototype.toString.call进一步封装
 
 ### 转换
-```
+```javascript
 var a = 42;
 var b = a + "";      // 隐式
 var c = String(a); // 显式
@@ -153,7 +155,7 @@ Cat.prototype.constructor = Cat;
 var cat = new Cat();
 ```
 ### new操作符具体干了什么呢?
-```
+```javascript
 var obj  = {};
 obj.__proto__ = Base.prototype;
 Base.call(obj);
@@ -167,11 +169,11 @@ Base.call(obj);
 javascript创建对象简单的说,无非就是使用内置对象或各种自定义对象，当然还可以用JSON；但写法有很多种，也能混合使用。
 
 1、对象字面量的方式
-```
+```javascript
  person={firstname:"Mark",lastname:"Yun",age:25,eyecolor:"black"};
 ```
 2、用function来模拟无参的构造函数
-```
+```javascript
  function Person(){}
  //定义一个function，如果使用new"实例化",该function可以看作是一个Class
  var person=new Person();
@@ -183,7 +185,7 @@ javascript创建对象简单的说,无非就是使用内置对象或各种自定
  person.work();
 ```
 3、用function来模拟参构造函数来实现（用this关键字定义构造的上下文属性）
-```
+```javascript
 function Pet(name,age,hobby){
     this.name=name;//this作用域：当前对象
     this.age=age;
@@ -197,7 +199,7 @@ function Pet(name,age,hobby){
 ```
 4、用工厂方式来创建（内置对象）
   
-```
+```javascript
 var wcDog =new Object();
   wcDog.name="旺财";
   wcDog.age=3;
@@ -208,8 +210,7 @@ var wcDog =new Object();
 ```
 
 5、用原型方式来创建
- 
-```
+```javascript
 function Dog(){  }
   Dog.prototype.name="旺财";
   Dog.prototype.eat=function(){
@@ -220,8 +221,7 @@ function Dog(){  }
 ```
 
 5、用混合方式来创建
- 
-```
+```javascript
 function Car(name,price){
    this.name=name;
    this.price=price;
@@ -247,7 +247,7 @@ function Car(name,price){
 
 ### 变量提升
 JavaScript变量有声明、初始化、赋值三个阶段。变量只要在初始化之后才能访问，否则就会报错。
-```
+```javascript
 var a; // 依次做了 声明 + 初始化 + 赋值（默认undefined）
 ```
 
@@ -262,8 +262,7 @@ var a; // 依次做了 声明 + 初始化 + 赋值（默认undefined）
 1. 函数内再嵌套函数
 2. 内部函数可以引用外层的参数和变量
 3. 参数和变量不会被垃圾回收机制回收
- 
-```
+```javascript
 //li节点的onclick事件都能正确的弹出当前被点击的li索引
   <ul id="testUL">
      <li> index = 0</li>
@@ -285,7 +284,7 @@ var a; // 依次做了 声明 + 初始化 + 赋值（默认undefined）
 - 使得Js的垃圾回收机制GC不会收回say667()所占用的资源。
 - 因为say667()的内部函数的执行需要依赖say667()中的变量。
 
-```
+```javascript
 function say667() {
  // 闭包内的局部变量
  var num = 666;
@@ -322,7 +321,7 @@ JS延迟加载，也就是等页面加载完成之后再加载 JavaScript 文件
     - async属性只适用于外部脚本文件。
 - **动态创建DOM方式**（用得最多）
     
-```
+```javascript
 function download() {  
     var element = document.createElement("script");  
     element.src = "outline.js";  
