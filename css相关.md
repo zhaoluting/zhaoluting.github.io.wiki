@@ -32,8 +32,8 @@
 ### 如何水平垂直居中div（几种典型方法）
 - margin（水平居中）：div设置宽度并添加margin:0 auto属性。
 - 绝对定位：
-```
- div {
+```css
+ div{
  	position: absolute;
  	width: 300px;
  	height: 300px;
@@ -46,7 +46,7 @@
  }
 ```
 - table-cell
-```
+```css
 .box1{
     display: table-cell;
     vertical-align: middle;
@@ -55,7 +55,7 @@
 ```
 - display:flex
 
-```
+```css
 .box2{
     display: flex;
     justify-content:center;
@@ -63,7 +63,7 @@
 }
 ```
 或
-```
+```css
 .box2{
     display: flex;
     text-align: center;
@@ -74,7 +74,7 @@
 
 - translate
 
-```
+```css
 .box3{
     position: absolute;
     top:50%;
@@ -86,7 +86,7 @@
 ```
 - :after占位
 
-```
+```css
 .box4{
   text-align:center;
   font-size:0;
@@ -116,7 +116,7 @@ Flexbox意为”弹性布局”，可以简便、完整、响应式地实现各�
 - 父元素也设置浮动。
 - (推荐)在浮动元素的末尾添加一个空元素。除了clear：both用来闭合浮动的，其他代码无非都是为了隐藏掉content生成的内容。
 
-```
+```css
 .clearfix::before, .clearfix::after {
   content: " ";
   display: table;
