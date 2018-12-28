@@ -10,6 +10,7 @@
 undefined表示一个变量声明了没有初始化(赋值)；
 
 ### 判断方法
+值类型推荐用typeof判断，内置引用类型推荐用toString，自定义引用类型推荐用constructor。数组推荐直接用Array.isArray。
 #### typeof 判断值类型
 typeof 返回一个表示数据类型的字符串，但只能区分基本类型，对于引用类型都会统一返回'object'。
 ```javascript
@@ -54,7 +55,7 @@ Object.prototype.toString.call(window) ;     //[object global] window是全局�
 ```
 
 
-#### constructor
+#### constructor(推荐)
 constructor是原型对象的属性指向构造函数。当一个函数F被定义时，JS引擎会为F添加prototype原型，然后再在 prototype上添加一个 constructor 属性，并让其指向 F 的引用。
 
 ```javascript
@@ -114,6 +115,10 @@ alert(cat1.species); // 动物
 function Animal(){
     this.species = "动物";
 }
+function Cat(name,color){
+　　this.name = name;
+　　this.color = color;
+}
 // 将Cat的prototype对象指向一个Animal的实例
 Cat.prototype = new Animal();
 // 任何一个prototype对象都有一个constructor属性，指向它的构造函数。
@@ -145,6 +150,9 @@ alert(cat1.species); // 动物
 
 4、组合继承(推荐)
 ```javascript
+function Animal(){
+    this.species = "动物";
+}
 // 通过调用父类构造，继承父类的属性并保留传参的优点，然后通过将父类实例作为子类原型，实现函数复用
 function Cat(name){
   Animal.call(this);
@@ -160,10 +168,10 @@ var obj  = {};
 obj.__proto__ = Base.prototype;
 Base.call(obj);
 ```
-- 创建一个空对象，并且 this 变量引用该对象，同时还继承了该函数的原型。
-- 属性和方法被加入到 this 引用的对象中。
-- 新创建的对象由 this 所引用，并且最后隐式的返回 this 。
-
+- 创建一个新对象；
+- 将构造函数的作用域赋给新对象（因此this就指向了这个新对象） ；
+- 执行构造函数中的代码（为这个新对象添加属性） ；
+- 返回新对象。
 
 ### javascript创建对象的几种方式？
 javascript创建对象简单的说,无非就是使用内置对象或各种自定义对象，当然还可以用JSON；但写法有很多种，也能混合使用。
@@ -254,9 +262,13 @@ function Car(name,price){
 
 ### this
 this是执行上下文环境的一个属性，而不是某个变量对象的属性。
-- this永远指向函数执行时的上下文，而不是定义时的（ES6的箭头函数不算）。this总是指向函数的直接调用者（而非间接调用者）；
-- 如果有new关键字，this指向new出来的那个对象；
-- 在事件中，this指向触发这个事件的对象，特殊的是，IE中的attachEvent中的this总是指向全局对象Window；
+- 在全局环境下，this 始终指向全局对象（window）；
+- 普通函数中的this总是指向它的直接调用者；
+    - 非严格模式下，this 默认指向全局对象window；
+    - 而严格模式下， this为undefined；
+- 构造函数下，this与被创建的新对象绑定；
+- DOM事件，this指向触发事件的元素；
+- 箭头函数不绑定this，它会在定义函数时捕获其所在（即定义的位置）上下文的this值，作为自己的this值，无法更改，不能用call()或者apply()进行绑定。
 
 ### 变量提升
 参考：[js之变量提升](https://blog.csdn.net/demo_18/article/details/78493489)
@@ -368,6 +380,110 @@ var sayAlert = say667();
 sayAlert()//执行结果应该弹出的667
 ```
 
+### 改变this指向的几种方法以及之间的区别
+#### 1、 call,apply
+**相同点**：
+- 方法的含义、功能都是一样的，即调用一个对象的一个方法，用另一个对象替换当前对象，改变this的指向。
+- 在特定的作用域中调用函数，等于设置函数体内this对象的值，以扩充函数赖以运行的作用域。
+- 存在的意义都是为了实现多重继承
+- 第一个参数都是要绑定的上下文，后面的参数是要传递给调用该方法的函数的。
+```javaScript
+var People = {
+  sayHello: function(arg1) {
+    console.log('你好，' + this.name + '，' + arg1)
+  }
+}
+var me = {
+  name: 'administrator'
+}
+People.sayHello.call(me, '很高兴见到你')  // 你好，administrator，很高兴见到你
+People.sayHello.apply(me, ['很高兴见到你'])  // 你好，administrator，很高兴见到你
+```
+**不同点**：
+- call可以传入多个参数；
+- apply只能传入两个参数，所以其第二个参数往往是作为数组形式传入。
+
+#### 2、bind
+- bind第一个参数是this的指向，从第二个参数开始是接收的参数列表。bind 方法传递给调用函数的参数可以逐个列出，也可以写在数组中。
+- 创建一个函数的实例，其this值会被绑定给传入bind()函数的值，然后将函数返回。
+- bind返回对应的函数，便于稍后调用；apply，call则是立即调用。
+- 通过bind方法绑定后，函数内部的this值将被永远绑定在其第一个参数对象上，而无论其在什么情况下被调用。
+```
+var People = {
+  sayHello: function(arg1) {
+    console.log('你好，' + this.name + '，' + arg1)
+  }
+}
+var me = {
+  name: 'administrator'
+}
+People.sayHello.bind(me, '很高兴见到你')()  // 你好，administrator，很高兴见到你
+People.sayHello.bind(me, ['很高兴见到你'])()  // 你好，administrator，很高兴见到你
+People.sayHello.bind(me)('很高兴见到你')  // 你好，administrator，很高兴见到你
+People.sayHello.bind(me)(['很高兴见到你'])  // 你好，administrator，很高兴见到你
+var personSay = People.sayHello.bind(me);
+personSay('很高兴见到你'); // 你好，administrator，很高兴见到你
+```
+
+### 实现bind
+```JavaScript
+Function.prototype.bind = function (context) {
+    if (typeof this !== "function") {
+      throw new Error("Function.prototype.bind - what is trying to be bound is not callable");
+    }
+
+    var self = this;
+    // 获取bind2函数从第二个参数到最后一个参数
+    var args = Array.prototype.slice.call(arguments, 1);
+    var fNOP = function () {};
+
+    var fbound = function () {
+        self.apply(this instanceof self ? this : context, args.concat(Array.prototype.slice.call(arguments)));
+    }
+    // 修改返回函数的 prototype 为绑定函数的 prototype，实例就可以继承函数的原型中的值
+    fNOP.prototype = this.prototype;
+    fbound.prototype = new fNOP();
+
+    return fbound;
+
+}
+```
+
+### 函数柯里化
+**定义**：柯里化(Currying)通常也称部分求值，其含义是给函数分步传递参数，每次传递参数后部分应用参数，并返回一个更具体的函数接受剩下的参数，这中间可嵌套多层这样的接受部分参数函数，直至返回最后结果。
+
+```
+//  通用的函数柯里化构造方法
+function curry(func){
+    //新建args保存参数，注意，第一个参数应该是要柯里化的函数，所以args里面去掉第一个
+    var args = [].slice.call(arguments,1);
+    //新建_func函数作为返回值
+    var _func =  function(){
+        //参数长度为0，执行func函数，完成该函数的功能
+        if(arguments.length === 0){
+            return func.apply(this,args);
+        }else {
+            //否则，存储参数到闭包中，返回本函数
+            [].push.apply(args,arguments);
+            return _func;
+        }
+    }
+    return _func;
+}
+
+function add(){
+    return [].reduce.call(arguments,function(a,b){return a+b});
+}
+console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
+```
+
+柯里化其实是有特点的，需要一个闭包保存参数，一个函数来进行递归。在实际使用中使用最多的一个柯里化的例子就是Function.prototype.bind()函数。
+
+
+## 异步相关
+### 回调
+**定义**：回调函数就是一个参数，将这个函数作为参数传到另一个函数里面，当那个函数执行完之后，再执行传进去的这个函数。这个过程就叫做回调。
+
 
 
 ## 其他
@@ -379,25 +495,25 @@ sayAlert()//执行结果应该弹出的667
 
 
 
-### 我们给一个dom同时绑定两个点击事件，一个用捕获，一个用冒泡。会执行几次事件，会先执行冒泡还是捕获？
-[分析文章](https://blog.csdn.net/u013217071/article/details/77613706)
-- 按照W3C的标准，无论是冒泡事件还是捕获事件，元素都会先执行捕获阶段。
-- 绑定在被点击元素的事件是按照代码顺序发生，其他元素通过冒泡或者捕获“感知”的事件。  
-- 所有事件的顺序是：其他元素捕获阶段事件 -> 本元素代码顺序事件 -> 其他元素冒泡阶段事件 。
-
-
-### 事件是什么？IE与火狐的事件机制有什么区别？ 如何阻止冒泡？
- 1. 我们在网页中的某个操作（有的操作对应多个事件）。例如：当我们点击一个按钮就会产生一个事件。是可以被 JavaScript 侦测到的行为。
- 2. 事件处理机制：IE是事件冒泡、Firefox同时支持两种事件模型，也就是：捕获型事件和冒泡型事件；
- 3. ev.stopPropagation();（旧ie的方法 ev.cancelBubble = true;）
-
-
-### 回调，.call() 和 .apply() 的区别
-
-
-
 ### html5新特性
+1. **语意特性**：有利于代码可读性和SEO。
+2. **多媒体**：用于媒介回放的 video 和 audio 元素。
+3. **绘图 & 效果**：提供了一个更加分化范围的呈现选择(canvas、webGL)。 
+4. **离线 & 存储**：能够让网页在客户端本地存储数据以及更高效地离线运行（离线资源、在线和离线事件、DOM存储、IndexDB、自web应用程序中使用文件[FileReader]）。 
+5. **设备兼容特性**：提供了前所未有的数据与应用接入开放接口。使外部应用可以直接与浏览器内部的数据直接相连。
+6. **连接特性**：Server-Sent Event和WebSockets这两个特性能够帮助我们实现服务器将数据“推送”到客户端的功能
+7. **性能 & 集成**：提供了非常显著的性能优化和更有效的计算机硬件使用（WebWorkers、XMLHttpRequest2、HistoryAPI、拖放、requestAnimationFrame、全屏API、指针锁定API、在线和离线事件）。
 
 ### es6新特性
-
-### 事件节流、函数防抖
+- **块级作用域的变量**：let和const
+- **箭头函数**：不需要 function 关键字来创建函数，省略 return 关键字，继承当前上下文的 this 关键字。
+- **模板字面量**：使用倒引号``拼接字符串，用${expression} 表示占位符。
+- **解构**：例如const [x, y, z] = point或const {x, y, z} =  point。
+- **对象字面量简写法**：如const point = {x: x}可简写为const point = {x}。
+- **展开运算符**：用...将字面量对象展开为多个元素
+- **for...of循环**：只循环访问对象中的值。
+- **模块化**：文件通过export暴露接口，通过import引用其他文件的内容。
+- **函数默认参数**：function foo(num = 200) { return num }
+- **Class（类）**：只是个语法糖，实际上还是原型继承，通过extends关键字实现继承。实质是先创造父类的实例对象this（所以必须先调用super方法），然后再用子类的构造函数修改this。
+- **Promise**：用同步的方式去写异步代码
+- **Generators(生成器)**：是能返回一个迭代器的函数。比普通的function多了个星号*，在其函数体内可以使用yield关键字，会在每个yield后暂停，调用next()方法继续。
