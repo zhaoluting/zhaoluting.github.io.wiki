@@ -1,10 +1,4 @@
-
-### 盒子模型
-- box-sizing: W3C盒子模型(content-box)、IE盒子怪异模型(border-box);
-- 盒模型：内容(content)、填充(padding)、 边框(border)、边界(margin)；
-- 区别：IE的content部分把 border 和 padding计算了进去, W3C盒子模型则不包括;
-
-
+## CSS基础
 ### CSS选择符有哪些？
 1. id选择器（ # myid）   
 2. 类选择器（.myclassname）  
@@ -28,10 +22,287 @@
 - 链接方式(推荐)：使用 HTML 头部的 <head> 标签引入外部的 CSS 文件：<link rel="stylesheet" type="text/css" href="style.css">。
 - 导入方式(不推荐)：使用 CSS 规则引入外部 CSS 文件：<style>@import url(style.css);</style>。
 
-### 请解释一下CSS3的Flexbox（弹性盒布局模型）
-Flexbox意为”弹性布局”，可以简便、完整、响应式地实现各种页面布局。Flexbox可以把列表放在同一个方向（从上到下排列，从左到右），并让列表能延伸到占用可用的空间。常规布局是基于块和内联流方向，而Flex布局是基于flex-flow流可以很方便的用来做居中，能对不同屏幕大小自适应。
+
+### 对BFC规范(块级格式化上下文：block formatting context)的理解？
+BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，它的定位体系属于常规文档流。
+- BFC内部和外部区域的渲染相互之间不影响，有自己的一套内部子元素渲染的规则。
+- BFC的区域不会和外部浮动盒子的外边距区域发生叠加。
+- BFC在计算高度的时候，内部浮动元素的高度也要计算在内。
+- 毗邻块盒子的垂直外边距折叠只有他们是在同一BFC时才会发生，通过创建一个新BFC可以防止外边距折叠。
+
+### ::before 和 :after中双冒号和单冒号有什么区别？解释一下这2个伪元素的作用
+- 单冒号(:)用于CSS3伪类，双冒号(::)用于CSS3伪元素。
+- 双冒号是在css3规范中引入的，用于区分伪类和伪元素。对于CSS2之前已有的伪元素，比如:before，单冒号和双冒号的写法::before作用是一样的。如果网站只需兼容webkit、firefox、opera等浏览器，建议对于伪元素采用双冒号的写法，如果不得不兼容IE浏览器，还是用CSS2的单冒号写法比较安全。
+- 伪类与伪元素都是用于向选择器加特殊效果，伪类的效果可以通过添加实际的类来实现，伪元素的效果可以通过添加实际的元素来实现，它们的本质区别就是是否抽象创造了新元素，伪类与伪元素优先级分别与类、标签优先级相同。
 
 
+### z-index相关
+- 有A、B两个同级div，B内有个子元素C，A的z-index为10，B的z-index为9，C的z-index为11，三个的叠层顺序？
+    - z-index只可比较同级元素。A > C > B，会先比较父级的
+- z-index:0(默认值)和 auto的区别
+    - z-index:0会创建一个新的层叠上下文,而auto不会。
+
+### rem 和em
+rem和em很容易混淆，其实两个都是css的单位，并且也都是相对单位，只不过一个计算的规则是依赖根元素一个是依赖父元素计算。
+- em作为font-size的单位时，其代表父元素的字体大小，em作为其他属性单位时，代表自身字体大小。em做弹性布局的缺点在于一旦某个节点的字体大小发生变化，那么其后代元素都得重新计算。
+- rem作用于非根元素时，相对于根元素字体大小；rem作用于根元素字体大小时，相对于其出初始字体大小。
+
+
+### CSS层叠上下文
+**定义**：每一个盒子处在三维空间中。除了水平轴和垂直轴外，还有一个z轴（z-axis），这三个轴共同决定了盒子在三维空间中的位置。 
+
+**层叠上下文顺序(由上而下)**:
+- 正z-index
+- z-index: auto或z-index: 0
+- line/link-block
+- float
+- block块状盒子
+- 负z-index
+- background/border
+
+
+### 什么是CSS 预处理器 / 后处理器？
+- 预处理器例如：LESS、Sass、Stylus，用来预编译Sass或less，增强了css代码的复用性，还有层级、mixin、变量、循环、函数等，具有很方便的UI组件模块化开发能力，极大的提高工作效率。
+ - 后处理器例如：PostCSS，通常被视为在完成的样式表中根据CSS规范处理CSS，让其更有效；目前最常做的是给CSS属性添加浏览器私有前缀，实现跨浏览器兼容性的问题。
+ 
+
+### CSS动画
+- animation（动画）：用于设置动画属性，他是一个简写的属性，包含6个属性。
+- transition（过渡）：用于设置元素的样式过度，和animation有着类似的效果，但细节上有很大的不同。
+- transform（变形）：用于元素进行旋转、缩放、移动或倾斜。
+- translate（移动）：translate只是transform的一个属性值，即移动。
+
+### canvas 和 svg 常用API
+
+## 布局模型
+### 盒子模型
+- 盒模型：内容(content)、内边距(padding)、 边框(border)、外边距(margin)；
+- box-sizing: W3C盒子模型(content-box)、IE盒子怪异模型(border-box)、继承父元素属性值(inherit);
+- 区别：
+    - IE盒子模型的content部分把border和padding计算了进去
+    - W3C盒子模型则不包括;
+
+#### 元素分类
+- 块级元素(block)
+    - 每个块级元素都从新的一行开始，并且其后的元素也另起一行。
+    - 元素的高度、宽度、行高以及顶和底边距都可设置。
+    - 元素宽度在不设置的情况下，是它本身父容器的100%（和父元素的宽度一致），除非设定一个宽度。
+- 行内元素/内联元素(inline)
+    - 和其他元素都在一行上；
+    - 元素的高度、宽度及顶部和底部边距(margin、padding)设置无效；设置竖直方向的内边距(padding)虽然会看到效果，但无法撑开高度，对其他元素无影响。
+    - 元素的宽度就是它包含的文字或图片的宽度，不可改变。
+- 内联块状元素（inline-block）
+    - 和其他元素都在一行上；
+    - 元素的高度、宽度、行高以及顶和底边距都可设置。
+
+### position的值relative和absolute定位原点是？
+> position的值为absolute、fixed的元素脱离文档流，    
+static、relative没有脱离文档流。
+
+- absolute：生成绝对定位的元素，**相对于值不为static的第一个父元素进行定位**。
+- fixed：（老IE不支持）生成绝对定位的元素，相对于浏览器窗口进行定位。
+- relative：生成相对定位的元素，相对于其正常位置进行定位。
+- static：默认值。没有定位，元素出现在正常的流中（忽略 top, bottom, left, right z-index 声明）。
+- inherit：规定从父元素继承 position 属性的值。
+
+### line box的vertical-align属性与baseline基准线
+参考：[深入理解css中vertical-align属性](https://www.cnblogs.com/starof/p/4512284.html)  
+
+- 字体有顶线、中线、基线、底线，分别对应四线格的四条线。
+- **内容区content-area**：指顶线和底线包裹的区域，根据font-size和字数进行变化。
+- **行高line-height**：包括内容区与以内容区为基础对称拓展的空白区域。
+- **行距half-leading**：指相邻文本间上一个文本行基线和下一个文本行顶线之间的距离，由font-size值和line-height值之差决定。
+- **line box**：主要存在于block元素和inline-block元素中。line box中可以含有普通文本框、inline-block元素、inline元素。
+- **包含关系**：containing box由多个line box组成；每一行内容就是一条line box；line box由该行的多个inline box组成；inline box包含很多内容，包括em框、内容区、行间距、行内框、行框等等。
+- **vertical-align**：用来设置元素的垂直对齐方式，影响inline-level元素(inline和inline-block)和table-cell元素垂直方向上的布局。
+
+#### vertical-align的值
+- baseline：默认值，元素的基线与其父元素的基线对齐；
+- middle：元素行内框的垂直中点与父元素基线上方0.5个x（相对于父元素的字体大小，即x的中心点）处对齐；
+- text-top / text-bottom：元素顶/底端与父元素文本区域顶/底端对齐(顶/底端为margin-top边界)；
+- sub / super：垂直对齐文本的下/上标。
+- length：将元素基于基线升高（正值）或降低（负值）；
+- percentage：将元素基于基线升高或降低父元素的行高乘以百分比，即line-height * percentage；
+- top  / bottom：元素行内框的顶/底端与包含该元素的行框的顶/底端对齐；
+- initial、inherit;
+
+#### baseline的确定规则
+- inline-table元素的baseline是table第一行的baseline。
+- 父元素linebox的baseline是最后一个inline box 的baseline。 
+- 内部有linebox的inline-block元素，它的baseline是最后一个内容元素的baseline。
+- 内部没有line box或overflow属性不是visible的inline-block元素，它的baseline是元素的底margin边界。
+
+#### inline元素产生的问题
+##### 元素塌陷
+- 情况：两个inline-block的div，在第二个div中加元素后会塌陷。
+- 原因：内部有linebox的inline-block元素，baseline是最后一个内容元素的baseline。
+- 解决方案：给第二个div加上vertical-align:top。
+
+
+##### 垂直空隙
+- 情况：div里有个img元素，图片底部会出现间隙
+- 原因：vertical-align是baseline，baseline的下方会给文本的一部分留出空间
+- 解决办法：vertical-align:middle
+
+##### 水平空隙
+- 情况：li之间有空白间隔、一排inline-block元素之间有间隙
+- 原因：是因为换行引起的，换行会变成一个空白，空白会被解析为DOM中的文本节点。
+- 解决办法：父元素添加font-size:0；代码不换行。
+
+
+### 三种基本的布局模型：Flow、Layer、Float。
+- 流动模型（Flow）
+    - 默认的网页布局模式
+    - 块状元素都会在所处的包含元素内自上而下按顺序垂直延伸分布；内联元素都会在所处的包含元素内从左到右水平分布显示。
+- 浮动模型 (Float)
+    - float:left/right
+    - 可以实现块状元素并排显示
+- 层模型（Layer）
+    - position: 绝对定位(absolute)、相对定位(relative)、固定定位(fixed)
+    - 让html元素在网页中精确定位
+
+
+### Flexbox弹性布局
+Flexbox弹性布局是一个一维布局系统（行或列），主要思想是让容器有能力让其子项目能够改变其宽度、高度(甚至顺序)，以最佳方式填充可用空间。  
+参考文章：[CSS3 Flexbox 布局完全指南(图解 Flexbox 布局详细教程)](https://www.css88.com/archives/8629)
+
+- **flex容器**(flex container)：所有项的直接父级元素，需设置display: flex
+- **flex子元素**(flex item)：flex容器的子元素。
+- **主轴**(main axis)：flex 项沿着主轴排布，主轴不一定是水平的，主轴是水平还是垂直取决于 flex-direction属性。
+- **交叉轴**(cross axis)：垂直于主轴的轴线称为交叉轴，其方向取决于主轴方向。
+
+```css
+/* flex容器 */
+.container {
+    /* 定义为flex容器: flex(块级容器) | inline-flex(内联容器) */
+    display: flex;
+    
+    /* 定义了 flex 项在 flex 容器中的排布方向。 
+    flex-direction: row(默认值,行排布) | row-reverse(反向行排布) | column(列排布) | column-reverse(反向列排布); */
+    flex-direction: column;
+    
+    /* 决定 flex 项是否允需要换行。
+    flex-wrap: nowrap(默认值)不换行 | wrap(从上到下换行) | wrap-reverse(从下到上换行); */
+    flex-wrap: nowrap;
+    
+    /* 定义了flex项沿主轴方向的对齐方式。
+    justify-content: flex-start(默认值)靠主轴开始位置  | flex-end 靠主轴结束位置 | center靠主轴居中 | space-between两端对齐 | space-around 各项均匀 | space-evenly 容器内均匀; */
+    justify-content: flex-start;
+    
+    /* 定义了flex项沿交叉轴（垂直于主轴）上的对齐方式。
+    align-items: flex-start靠交叉轴开始位置 | flex-end靠交叉轴结束位置 | center靠交叉轴居中 | baseline按文字基线对齐 | stretch(默认值)拉伸 flex 项以填充整个容器;*/
+    align-items: start;
+}
+
+/* 子元素 flex项 */
+.item {
+    /* 控制在容器中的显示顺序，默认值是 0，小值靠前 */
+    order: -1;
+    
+    /* 在元素拉伸时，和兄弟元素之间相比的拉伸比例，只适用于主轴，无单位，默认值为 0。 */
+    flex-grow: 1;
+    
+    /* 在元素收缩时，和兄弟元素之间相比的收缩比例，只适用于主轴，无单位，默认值为1。 */
+    flex-shrink: 2;
+    
+    /* 分配剩余空间之前flex项默认的大小，影响元素在主轴上的大小，根据 flex-direction 的不同来确定 width 或 height 的。。
+    flex-basis: <length> | auto; /* default auto */
+    flex-basis: auto;
+    
+    /* flex 是 flex-grow、flex-shrink、flex-basis 三个属性的缩写。默认值为0 1 auto。 
+    flex: none | [ < 'flex-grow'> < 'flex-shrink'>? || < 'flex-basis'> ] */
+    flex: 1 2 auto;
+    
+}
+```
+#### Flex计算规则
+- flex-basis可设为百分比，是相对于祖先申明为display:flex的元素而言。
+- Flex计算多余或溢出空间的宽度依据优先级：flex-basis > width > 内容宽度(content)
+
+##### 当子项小于父容器
+- flex-grow为0，不伸展
+- flex-grow不为0，且子项宽度之和 < Flex容器内容宽度，那么子项会根据flex-grow值去分配剩余的空间。
+    - 这里的子项宽度指 content + padding + border + margin
+    - 这里的Flex容器内容宽度指父容器的content
+
+过程：
+- 计算剩余空间：父容器content - 子项margin之和
+- 计算权重之和：子项flex-grow值之和
+- 计算单个子项占有空间：剩余空间 *（该子项权重/权重之和）
+
+##### 当子项超过父容器
+- 
+- 当flex-shirk为0，
+- 当flex-shirk不为0
+
+过程：
+- 计算溢出值：Flex容器内容宽度 - 子项宽度之和
+- 计算加权后的总宽度：所有(单个子项权重 * 单个子项宽度)之和
+- 计算单个子项需要缩小的值：(该子项权重 * 该子项宽度 / 加权总宽度) * 溢出值
+
+
+### Grid网格布局
+Grid(网格) 布局是一个基于网格的二维布局系统（行与列），可以同时处理列和行。     
+参考文章：[CSS Grid 布局完全指南(图解 Grid 详细教程)](https://www.css88.com/archives/8510)
+
+- **网格容器**(Grid Container)：所有网格项的直接父级元素，需设置display: grid。
+- **网格项**(Grid Item)：网格容器的子元素。
+- **网格线**(Grid Line)：构成网格结构的分界线。既可以是垂直的列网格线(column grid lines)，也可以是水平的行网格线(row grid lines)，并位于行或列的任一侧。
+- **网格轨道**(Grid Track)：两条相邻网格线之间的空间，即网格的列或行。
+- **网格单元格**(Grid Cell)：两个相邻的行和两个相邻的列网格线之间的空间，即Grid系统的一个“单元”。
+- **网格区域**(Grid Area)：可以由任意数量的网格单元格组成。
+
+
+```css
+/* 网格容器 */
+.container {
+    /* 定义为网格容器: grid(块级网格) | inline-grid(内联网格) */
+    display: grid;
+    
+    /* 网格列的轨道大小：可以是长度值、百分比、等份网格容器中可用空间（fr）*/
+    grid-template-columns: 50px 50px 50px 50px;
+    
+    /* 网格行的轨道大小：同grid-template-columns */
+    grid-template-rows: auto;
+    
+    /* 通过引用grid-area指定的网格区域名称来定义模板：
+    点号（.）：代表一个空单元格
+    none：不定义网格区域 */
+    grid-template-areas: 
+        "header header header header"
+        "main main . sidebar"
+        "footer footer footer footer";
+    
+    /* 网格线(grid lines)的大小，即列/行之间的间距
+    简写  grid-gap: <grid-row-gap> <grid-column-gap>; */
+    grid-column-gap: 10px;
+    grid-row-gap: 15px;
+    
+    /* justify-items: start | end | center | stretch; 
+    将网格项  左侧对齐 | 右侧对齐 | 水平居中对齐 | 填满单元格宽度（默认值） */
+    justify-items: start;
+    /* align-items: start | end | center | stretch;
+    将网格项  顶部对齐 | 底部对齐 | 垂直居中对齐 | 填满单元格高度（默认值） */
+    align-items: start;
+}
+
+/* 子元素 网格项 */
+.item-a {
+/* 为网格项提供一个名称，以便可以 被使用网格容器 grid-template-areas 属性创建的模板进行引用。*/
+  grid-area: header;
+}
+.item-b {
+  grid-area: main;
+}
+.item-c {
+  grid-area: sidebar;
+}
+.item-d {
+  grid-area: footer;
+}
+```
+
+## 实践应用
 ### 请解释一下为什么需要清除浮动？清除浮动的方式
 清除浮动是为了清除使用浮动元素产生的影响。浮动的元素，高度会塌陷，而高度的塌陷使我们页面后面的布局不能正常显示。
 - 设置父元素 overflow:hidden/auto 和*zoom:1或者display: table 属性来闭合浮动,触发BFC。
@@ -53,50 +324,21 @@ Flexbox意为”弹性布局”，可以简便、完整、响应式地实现各�
 ```
 
 
-### 对BFC规范(块级格式化上下文：block formatting context)的理解？
-BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，它的定位体系属于常规文档流。
-- BFC内部和外部区域的渲染相互之间不影响，有自己的一套内部子元素渲染的规则。
-- BFC的区域不会和外部浮动盒子的外边距区域发生叠加。
-- BFC在计算高度的时候，内部浮动元素的高度也要计算在内。
-- 毗邻块盒子的垂直外边距折叠只有他们是在同一BFC时才会发生，通过创建一个新BFC可以防止外边距折叠。
-
-
-### li与li之间有看不见的空白间隔是什么原因引起的？
-> 一排的行内元素，都加上 display：inline-block 会发生什么？  
-会出现4个像素间隙，原理同此题。
-
-行框的排列会受到中间空白（回车\空格）等的影响，因为空格也属于字符,这些空白也会被应用样式，占据空间，所以会有间隔。
-
-去除空隙的方法：对父元素添加，{font-size:0}，即将字体大小设为0，那么那个空白符也变成0px，从而消除空隙。现在这种方法已经可以兼容各种浏览器。
 
 ### 元素竖向的百分比设定是相对于容器的高度吗?
 对于height属性取值百分比，是现对于容器高度的;对于margin-top、margin-bottom、padding-top、padding-bottom这些竖直方向的内外边距属性的百分比取值，参考的是容器的宽度。
 
-### position的值relative和absolute定位原点是？
-position的值为absolute、fixed的元素脱离文档流，static、relative没有脱离文档流。
-- absolute：生成绝对定位的元素，**相对于值不为static的第一个父元素进行定位**。
-- fixed：（老IE不支持）生成绝对定位的元素，相对于浏览器窗口进行定位。
-- relative：生成相对定位的元素，相对于其正常位置进行定位。
-- static：默认值。没有定位，元素出现在正常的流中（忽略 top, bottom, left, right z-index 声明）。
-- inherit：规定从父元素继承 position 属性的值。
 
 
-### ::before 和 :after中双冒号和单冒号有什么区别？解释一下这2个伪元素的作用
-- 单冒号(:)用于CSS3伪类，双冒号(::)用于CSS3伪元素。
-- 双冒号是在css3规范中引入的，用于区分伪类和伪元素。对于CSS2之前已有的伪元素，比如:before，单冒号和双冒号的写法::before作用是一样的。如果网站只需兼容webkit、firefox、opera等浏览器，建议对于伪元素采用双冒号的写法，如果不得不兼容IE浏览器，还是用CSS2的单冒号写法比较安全。
-- 伪类与伪元素都是用于向选择器加特殊效果，伪类的效果可以通过添加实际的类来实现，伪元素的效果可以通过添加实际的元素来实现，它们的本质区别就是是否抽象创造了新元素，伪类与伪元素优先级分别与类、标签优先级相同。
-
-### 什么是CSS 预处理器 / 后处理器？
-- 预处理器例如：LESS、Sass、Stylus，用来预编译Sass或less，增强了css代码的复用性，还有层级、mixin、变量、循环、函数等，具有很方便的UI组件模块化开发能力，极大的提高工作效率。
- - 后处理器例如：PostCSS，通常被视为在完成的样式表中根据CSS规范处理CSS，让其更有效；目前最常做的是给CSS属性添加浏览器私有前缀，实现跨浏览器兼容性的问题。
- 
-### rem 和em
- rem和em很容易混淆，其实两个都是css的单位，并且也都是相对单位，只不过一个计算的规则是依赖根元素一个是依赖父元素计算。
-- em作为font-size的单位时，其代表父元素的字体大小，em作为其他属性单位时，代表自身字体大小。em做弹性布局的缺点在于一旦某个节点的字体大小发生变化，那么其后代元素都得重新计算。
-- rem作用于非根元素时，相对于根元素字体大小；rem作用于根元素字体大小时，相对于其出初始字体大小。
 
 ### 如何水平垂直居中div（几种典型方法）
 - margin（水平居中）：div设置宽度并添加margin:0 auto属性。
+```
+div{
+ 	width:200px;
+ 	margin:0 auto;
+  }
+```
 - 绝对定位：
 ```css
  div{
@@ -170,6 +412,8 @@ position的值为absolute、fixed的元素脱离文档流，static、relative没
   vertical-align:middle;
 }
 ```
+
+### css实现两边定宽，中间自适应-圣杯布局
 
 ### css实现左侧固定宽度，右侧宽度自适应的五种方式
 ```css
