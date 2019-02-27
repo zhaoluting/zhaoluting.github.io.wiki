@@ -13,6 +13,8 @@ undefined表示一个变量声明了没有初始化(赋值)；
 值类型推荐用typeof判断，内置引用类型推荐用toString，自定义引用类型推荐用constructor。数组推荐直接用Array.isArray。
 #### typeof 判断值类型
 typeof 返回一个表示数据类型的字符串，但只能区分基本类型，对于引用类型都会统一返回'object'。
+
+typeof能返回7种数据类型：number、string、boolean、undefined、symbol、object、function
 ```javascript
 typeof '';             // string
 typeof 1;              // number
@@ -43,6 +45,16 @@ new Number(1) instanceof Number //true
 new Date() instanceof Date;     //true
 new Date() instanceof Object;   //true
 ```
+instanceof的左值一般是一个对象，右值一般是一个构造函数，用来判断左值是否是右值的实例。它的内部实现原理是这样的： 
+
+```javascript
+// 设 L instanceof R 
+// 沿着L的__proto__一直寻找到原型链末端，直到等于R.prototype为止。
+ L.__proto__.__proto__ ..... === R.prototype
+// 最终返回true or false
+```
+
+
 
 #### toString （推荐）
 toString是Object原型对象上的一个方法，该方法默认返回toString运行时this指向的对象类型，基本上所有对象的类型都可以通过这个方法获取到。 
@@ -82,19 +94,57 @@ var c = String(a); // 显式
 - toString()、toNumber()、toBoolean()、、、
 - JSON.stringify()
 
-## JavaScript原型、原型链及继承相关
-参考文章：[JS原型和原型链](https://blog.csdn.net/haoaiqian/article/details/79825620)、[JS实现继承的几种方式](https://www.cnblogs.com/humin/p/4556820.html)
+### 为什么JS中0.1+0.2 != 0.3？（小数精度丢失）
+原因：计算机内部的信息都是由二进制方式表示的，即0和1组成的各种编码，但由于某些浮点数没办法用二进制准确的表示出来，也就带来了一系列精度问题。  
 
-- **原型**：所有函都数拥有prototype属性（显式原型对象，仅限函数），prototype原型是函数的一个默认属性，在函数的创建过程中由js编译器自动添加。
-- **原型链**：每个对象都会在其内部初始化一个属性，就是prototype(原型)，当我们访问一个对象的属性时，如果这个对象内部不存在这个属性，那么他就会去prototype里找这个属性，这个prototype又会有自己的prototype，就这样一直找下去，也就是我们平时所说的原型链的概念。其基本思想是：利用原型让一个引用类型继承另一个引用类型的属性和方法。
-- **原型对象**：JS设计之初为了实现简单继承，引入了prototype属性，也叫原型对象。
-- **\_\_proto\_\_属性**：在本质上为一个指针，指向创造obj对象的函数对象的prototype属性。所有的对象obj都具有proto属性(null和undefined除外)。即instance.constructor.prototype = instance.\_\_proto\_\_。
-- **函数对象**：由函数new Function()创建得来的对象都是函数对象。系统内置的函数对象有Function、Object、Array、Date、String、自定义函数等，函数对象拥有\_\_proto\_\_属性和prototype属性。。
+**如何解决**：
+- 通过升幂，将小数转为计算机能精准识别的整数，计算完再降幂。例如: (0.1\*10+0.2\*10)/10=0.3 
+- 使用tofixed函数，对于金额数要求高的场景不建议。
+- 在 ES6 中为我们提供了一个属性：Number.EPSILON
+
+```javascript
+function numbersEqual(a,b){
+    return Math.abs(a-b)<Number.EPSILON;
+}
+var a=0.1+0.2， b=0.3;
+console.log(numbersEqual(a,b));    //true
+```
+
+## JavaScript原型、原型链及继承相关
+javaScript没有提供传统面向对象语言中的类式继承，而是通过**原型委托**的方式来实现对象与对象之间的继承。
+
+参考文章：[JS原型和原型链](https://blog.csdn.net/haoaiqian/article/details/79825620)、[JS实现继承的几种方式](https://www.cnblogs.com/humin/p/4556820.html)、[最详尽的 JS 原型与原型链终极详解，没有「可能是」。](https://www.jianshu.com/p/dee9f8b14771)
+
+- **原型**：所有函数都拥有prototype属性，在函数的创建过程中由js编译器自动添加的一个默认属性。JavaScript对象是通过引用来传递的，当修改原型时，与之相关的对象也会继承这一改变。
+- **prototype(显式原型)**：
+    - prototype属性是函数对象特有属性，是一个指向原型对象的指针，原型对象包含所有实例共享的属性和方法。
+    - 本质上来讲，原型对象是一个普通对象，是函数对象的构造函数创建的一个实例。
+    - 显式原型用来实现基于原型的继承与属性的共享。
+    - 存在一个特例Function，Function.prototype是原型对象，本质却是函数对象。作为一个函数对象，又没有prototype属性。
+- **\_\_proto\_\_(隐式原型)**：
+    - 一个对象的隐式原型指向构造该对象的构造函数的原型，这也保证了实例能够访问在构造函数原型中定义的属性和方法。
+    - Person.\_\_proto\_\_ = Person.constructor.prototype。
+    - 隐式原型的作用：原型链指针，构成原型链，同样用于实现基于原型的继承。
+- **constructor(构造函数)**：
+    - 在默认情况下，所有的原型对象都会自动获得一个constructor属性，这个属性指向prototype属性所在的函数。
+    - Person.prototype.constructor == Person
+    - 原型对象（Person.prototype）是构造函数（Person）的一个实例。
+- **原型链**：
+    - \_\_proto\_\_是任何对象都有的属性(null和undefined除外)，而JS里万物皆对象，所以会形成一条\_\_proto\_\_连起来的链。
+    - 当JS引擎查找对象属性时，先查找对象本身是否存在该属性，不存在时会在原型链上查找，但不会查找自身的prototype。
+    - 原型链是实现继承的主要方法。其基本思想是：利用原型让一个引用类型继承另一个引用类型的属性和方法。
+- **函数对象**：由函数new Function()创建得来的对象都是函数对象。函数对象拥有\_\_proto\_\_属性和prototype属性。
 - **普通对象**：除函数对象外的对象都是普通对象，且只有指向原型链的\_\_proto\_\_属性，没有prototype属性。
-- **构造函数**：主要用来在创建对象时初始化对象的一种特殊方法。constructor 属性返回对创建此对象的函数对象的引用。
-- **特点**：原型链是实现继承的主要方法。JavaScript对象是通过引用来传递的，创建的每个新对象实体中并没有一份属于自己的原型副本。当修改原型时，与之相关的对象也会继承这一改变。
+- **概览**：
+    - Function原型链的尽头是Object，而Object原型链尽头是null。
+    - **Object.prototype.\_\_proto\_\_ === null**。
+    - 所有函数对象的\_\_proto\_\_都指向Function.prototype，它是一个空函数（Empty function）。
+    - 原型对象的\_\_proto\_\_都指向Object.prototype
+
 
 ### 继承的几种方法
+- ES6继承是在父类创建this对象，在子类constructor中来修饰父类的this，ES5是在子类创建this，将父类的属性方法绑定到子类。
+
 1、构造继承
 ```javascript
 // 使用call或apply方法，将父对象的构造函数绑定在子对象上
@@ -162,83 +212,68 @@ Cat.prototype = new Animal();
 Cat.prototype.constructor = Cat;
 var cat = new Cat();
 ```
-### new操作符具体干了什么呢?
-```javascript
-var obj  = {};
-obj.__proto__ = Base.prototype;
-Base.call(obj);
-```
-- 创建一个新对象；
-- 将构造函数的作用域赋给新对象（因此this就指向了这个新对象） ；
-- 执行构造函数中的代码（为这个新对象添加属性） ；
-- 返回新对象。
 
-### javascript创建对象的几种方式？
-javascript创建对象简单的说,无非就是使用内置对象或各种自定义对象，当然还可以用JSON；但写法有很多种，也能混合使用。
-
-1、对象字面量的方式
+5、ES5 Object.create
 ```javascript
- person={firstname:"Mark",lastname:"Yun",age:25,eyecolor:"black"};
-```
-2、用function来模拟无参的构造函数
-```javascript
- function Person(){}
- //定义一个function，如果使用new"实例化",该function可以看作是一个Class
- var person=new Person();
- person.name="Mark";
- person.age="25";
- person.work=function(){
- alert(person.name+" hello...");
- }
- person.work();
-```
-3、用function来模拟参构造函数来实现（用this关键字定义构造的上下文属性）
-```javascript
-function Pet(name,age,hobby){
-    this.name=name;//this作用域：当前对象
-    this.age=age;
-    this.hobby=hobby;
-    this.eat=function(){
-       alert("我叫"+this.name+",我喜欢"+this.hobby+",是个程序员");
-    }
- }
- var maidou =new Pet("麦兜",25,"coding");//实例化、创建对象
- maidou.eat();//调用eat方法
-```
-4、用工厂方式来创建（内置对象）
-  
-```javascript
-var wcDog =new Object();
-  wcDog.name="旺财";
-  wcDog.age=3;
-  wcDog.work=function(){
-    alert("我是"+wcDog.name+",汪汪汪......");
-  }
-  wcDog.work();
+// Object.create 是原型模式的天然实现，但效率不是最高。
+function Animal(){
+    this.species = "动物";
+}
+function Cat(name){
+  Animal.call(this);
+  this.name = name || 'Tom';
+}
+Cat.prototype = Object.create(Animal.prototype);
+Cat.prototype.constructor = Cat;
+var cat = new Cat();
 ```
 
-5、用原型方式来创建
+6、ES6 class关键字
 ```javascript
-function Dog(){  }
-  Dog.prototype.name="旺财";
-  Dog.prototype.eat=function(){
-  alert(this.name+"是个吃货");
-  }
-  var wangcai =new Dog();
-  wangcai.eat();
+class Animal{
+	constructor(name) {
+		this.species = "动物";
+		this.name = name;
+	}
+    getName() { return this.name }
+}
+class Cat extends Animal {
+	constructor(name) {
+		super(name);
+	}
+	speak() { return "喵~" } 
+}
+var cat = new Cat("Tom");
 ```
 
-5、用混合方式来创建
+### JS中对象被创建的方式
+1. 由构造函数构造出来，即new 的方式  
+
 ```javascript
-function Car(name,price){
-   this.name=name;
-   this.price=price;
- }
-  Car.prototype.sell=function(){
-    alert("我是"+this.name+"，我现在卖"+this.price+"万元");
-   }
- var camry =new Car("凯美瑞",27);
- camry.sell();
+// new的实质
+var obj  = {}; // 创建一个新对象
+obj.__proto__ = Base.prototype; // __proto__指向了Base.prototype对象
+Base.call(obj); // 将构造函数的作用域赋给新对象并执行构造函数中的代码
+```
+2. ES5中的Object.create() 
+
+```javascript
+// Object.create的实质
+// new关键字创建的对象会保留原构造函数的属性，而Object.create不会。
+Object.create = function(p) {
+    function f(){};
+    f.prototype = p;
+    return new f();
+}
+```
+
+3. 对象字面量的方式
+
+```javascript
+// 字面量的方式是一种为了开发人员更方便创建对象的一个语法糖，本质就是:
+var o = new Object(); 
+o.xx = xx;
+o.yy=yy;
 ```
 
 
@@ -261,14 +296,102 @@ function Car(name,price){
 - 当需要从局部函数查找某一属性或方法时，如果当前作用域没有找到，就会上溯到上层作用域查找，直至全局函数，这种组织形式就是作用域链。
 
 ### this
-this是执行上下文环境的一个属性，而不是某个变量对象的属性。
-- 在全局环境下，this 始终指向全局对象（window）；
-- 普通函数中的this总是指向它的直接调用者；
+this是执行上下文环境的一个属性，而不是某个变量对象的属性，总是指向一个对象。
+- 在全局环境下，this 始终指向全局对象window；
+- 当函数作为对象的方法被调用时，this指向该对象；
+- 当函数不作为对象属性被调用时(普通函数方式)，this总是指向它的直接调用者；
     - 非严格模式下，this 默认指向全局对象window；
     - 而严格模式下， this为undefined；
 - 构造函数下，this与被创建的新对象绑定；
 - DOM事件，this指向触发事件的元素；
 - 箭头函数不绑定this，它会在定义函数时捕获其所在（即定义的位置）上下文的this值，作为自己的this值，无法更改，不能用call()或者apply()进行绑定。
+
+#### 改变this指向的几种方法以及之间的区别
+##### 1、 call,apply
+**相同点**：
+- 方法的含义、功能都是一样的，即调用一个对象的一个方法，用另一个对象替换当前对象，改变this的指向。
+- 在特定的作用域中调用函数，等于设置函数体内this对象的值，以扩充函数赖以运行的作用域。都是为了实现多重继承
+- 第一个参数都是要绑定的上下文，后面的参数是要传递给调用该方法的函数的。
+
+```javascript
+var People = {
+  sayHello: function(arg1, arg2) {
+    console.log('你好，' + this.name + '，' + arg1 + arg2);
+  }
+}
+var me = {
+  name: '顾客'
+}
+People.sayHello.call(me, '欢迎光临', '!')  // 你好，顾客，欢迎光临！
+People.sayHello.apply(me, ['欢迎光临', '~'])  // 你好，顾客，欢迎光临~
+```
+
+**不同点**(仅在于传入参数不同)：
+- call可以传入多个参数；apply只能传入两个参数，其第二个参数往往是作为数组形式传入。
+- call是包装在apply上的语法糖。
+
+##### 2、bind
+- bind第一个参数是this的指向，从第二个参数开始是接收的参数列表。bind 方法传递给调用函数的参数可以逐个列出，也可以写在数组中。
+- 创建一个函数的实例，其this值会被绑定给传入bind()函数的值，然后将函数返回。
+- bind返回对应的函数，便于稍后调用；apply，call则是立即调用。
+- 通过bind方法绑定后，函数内部的this值将被永远绑定在其第一个参数对象上，而无论其在什么情况下被调用。
+
+```javascript
+var People = {
+  sayHello: function(arg1, arg2) {
+    console.log('你好，' + this.name + '，' + arg1 + arg2);
+  }
+}
+var me = {
+  name: '顾客'
+}
+People.sayHello.bind(me, '欢迎光临', '!')()  // 你好，顾客，欢迎光临!
+People.sayHello.bind(me, '欢迎光临')('!')  // 你好，顾客，欢迎光临!
+People.sayHello.bind(me)('欢迎光临', '!')  // 你好，顾客，欢迎光临!
+var personSay = People.sayHello.bind(me, '欢迎光临');
+personSay('~'); // 你好，顾客，欢迎光临~
+```
+
+##### 手动实现bind
+[MDN官方实现方法](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Function/bind)
+```JavaScript
+Function.prototype.bind = function (context) {
+    // 在整个bind函数作用域中this指代调用它的对象，且该对象必须为函数。
+    if (typeof this !== "function") {
+      throw new Error("Function.prototype.bind - what is trying to be bound is not callable");
+    }
+    
+    // 保留原函数
+    var self = this;
+    
+    // arguments为传入bind函数的参数对象，获取从第二个参数到最后一个参数。
+    // 由于arguments是伪数组对象，故使用数组的slice方法。
+    var args = Array.prototype.slice.call(arguments, 1);
+    
+    var fNOP = function () {};
+
+    // fBound为最终bind函数返回的新函数，通过apply方法将函数上下文改为context。
+    var fBound = function () {
+        // this instanceof fBound === true时,说明返回的fBound被当做new的构造函数调用
+        self.apply(this instanceof fBound
+        ? this 
+        : context,
+        // 将bind函数中的参数和执行bind函数返回的函数传入的参数进行合并。
+        // 注意：这里的arguments是fBound的传入参数
+        args.concat(Array.prototype.slice.call(arguments)));
+    }
+    
+    // 维护原型关系。修改返回函数的prototype为绑定函数的prototype，实例就可以继承函数原型中的值。
+    if (this.prototype) {
+        fNOP.prototype = this.prototype;
+    }
+    
+    // 使fBound.prototype是fNOP的实例,因此返回的fBound若作为new的构造函数,new生成的新对象作为this传入fBound,新对象的__proto__就是fNOP的实例
+    fBound.prototype = new fNOP();
+
+    return fBound;
+}
+```
 
 ### 变量提升
 参考：[js之变量提升](https://blog.csdn.net/demo_18/article/details/78493489)
@@ -337,14 +460,19 @@ JS 引擎会有一下过程：
 `
 
 ### 什么是闭包（closure），为什么要用它？
-闭包是指有权访问另一个函数作用域中变量的函数，创建闭包的最常见的方式就是在一个函数内创建另一个函数，通过另一个函数访问这个函数的局部变量,利用闭包可以突破作用链域，将函数内部的变量和方法传递到外部。
+**定义**：指有权访问另一个函数作用域中变量的函数。   
+**常见方式**：函数内创建内部函数，外部通过内部函数访问此函数的局部变量。  
 
-**闭包的特性**：
-1. 函数内再嵌套函数
-2. 内部函数可以引用外层的参数和变量
-3. 参数和变量不会被垃圾回收机制回收
-```javascript
-//li节点的onclick事件都能正确的弹出当前被点击的li索引
+**作用**：
+1. 突破作用链域，将函数内部的变量和方法传递到外部。
+2. 延续局部变量的生存周期，防止被垃圾回收机制清除。  
+
+**应用**：
+1. 将不需要暴露在全局的变量封装成“私有变量”；
+2. 缓存功能，减少重复计算或防止数据丢失；
+
+```html
+<!--li节点的onclick事件都能正确的弹出当前被点击的li索引-->
   <ul id="testUL">
      <li> index = 0</li>
      <li> index = 1</li>
@@ -361,95 +489,50 @@ JS 引擎会有一下过程：
  }
  </script>
 ```
-- 执行say667()后，say667()闭包内部变量会存在,而闭包内部函数的内部变量不会存在。
-- 使得Js的垃圾回收机制GC不会收回say667()所占用的资源。
-- 因为say667()的内部函数的执行需要依赖say667()中的变量。
 
-```javascript
-function say667() {
- // 闭包内的局部变量
- var num = 666;
- var sayAlert = function() {
- 	alert(num);
- }
- num++;
- return sayAlert;
-}
+## 异步编程
+在JavaScript中实现异步的方法：setTimeout、事件监听、观察者模式、$.Deferred、promise、generator、async/await、第三方async库等。
+### 回调(callback)
+**定义**：回调函数就是一个参数，将这个函数作为参数传到另一个函数里面，当那个函数执行完之后，再执行传进去的这个函数。这个过程就叫做回调。
 
-var sayAlert = say667();
-sayAlert()//执行结果应该弹出的667
-```
+### Promise 
+[30分钟，让你彻底明白Promise原理](https://segmentfault.com/a/1190000009478377)  
+Promise对象是为了解决"回调函数地狱"（callback hell）而提出的。允许将回调函数的嵌套改成链式调用。
 
-### 改变this指向的几种方法以及之间的区别
-#### 1、 call,apply
-**相同点**：
-- 方法的含义、功能都是一样的，即调用一个对象的一个方法，用另一个对象替换当前对象，改变this的指向。
-- 在特定的作用域中调用函数，等于设置函数体内this对象的值，以扩充函数赖以运行的作用域。
-- 存在的意义都是为了实现多重继承
-- 第一个参数都是要绑定的上下文，后面的参数是要传递给调用该方法的函数的。
-```javaScript
-var People = {
-  sayHello: function(arg1) {
-    console.log('你好，' + this.name + '，' + arg1)
-  }
-}
-var me = {
-  name: 'administrator'
-}
-People.sayHello.call(me, '很高兴见到你')  // 你好，administrator，很高兴见到你
-People.sayHello.apply(me, ['很高兴见到你'])  // 你好，administrator，很高兴见到你
-```
-**不同点**：
-- call可以传入多个参数；
-- apply只能传入两个参数，所以其第二个参数往往是作为数组形式传入。
+Promise/A+规范扩展了早期的Promise/A proposal提案，我们来解读一下Promise/A+规范。
+- "promise"是一个对象或者函数，该对象或者函数有一个then方法
+- "thenable"是一个对象或者函数，用来定义then方法
+- "value"是promise状态成功时的值
+- "reason"是promise状态失败时的值
 
-#### 2、bind
-- bind第一个参数是this的指向，从第二个参数开始是接收的参数列表。bind 方法传递给调用函数的参数可以逐个列出，也可以写在数组中。
-- 创建一个函数的实例，其this值会被绑定给传入bind()函数的值，然后将函数返回。
-- bind返回对应的函数，便于稍后调用；apply，call则是立即调用。
-- 通过bind方法绑定后，函数内部的this值将被永远绑定在其第一个参数对象上，而无论其在什么情况下被调用。
-```
-var People = {
-  sayHello: function(arg1) {
-    console.log('你好，' + this.name + '，' + arg1)
-  }
-}
-var me = {
-  name: 'administrator'
-}
-People.sayHello.bind(me, '很高兴见到你')()  // 你好，administrator，很高兴见到你
-People.sayHello.bind(me, ['很高兴见到你'])()  // 你好，administrator，很高兴见到你
-People.sayHello.bind(me)('很高兴见到你')  // 你好，administrator，很高兴见到你
-People.sayHello.bind(me)(['很高兴见到你'])  // 你好，administrator，很高兴见到你
-var personSay = People.sayHello.bind(me);
-personSay('很高兴见到你'); // 你好，administrator，很高兴见到你
-```
+- 一个promise必须有3个状态，pending，fulfilled(resolved)，rejected。当处于pending状态的时候，可以转移到fulfilled(resolved)或者rejected状态。当处于fulfilled(resolved)状态或者rejected状态的时候，就不可变。
+- 一个promise必须有一个then方法，then方法接受两个参数：promise.then(onFulfilled,onRejected)。其中onFulfilled方法表示状态从pending——>fulfilled(resolved)时所执行的方法，而onRejected表示状态从pending——>rejected所执行的方法。
+- 为了实现链式调用，then方法必须返回一个promise。promise2=promise1.then(onFulfilled,onRejected)
 
-### 实现bind
-```JavaScript
-Function.prototype.bind = function (context) {
-    if (typeof this !== "function") {
-      throw new Error("Function.prototype.bind - what is trying to be bound is not callable");
-    }
 
-    var self = this;
-    // 获取bind2函数从第二个参数到最后一个参数
-    var args = Array.prototype.slice.call(arguments, 1);
-    var fNOP = function () {};
 
-    var fbound = function () {
-        self.apply(this instanceof self ? this : context, args.concat(Array.prototype.slice.call(arguments)));
-    }
-    // 修改返回函数的 prototype 为绑定函数的 prototype，实例就可以继承函数的原型中的值
-    fNOP.prototype = this.prototype;
-    fbound.prototype = new fNOP();
+### Generator(ES6)
 
-    return fbound;
 
-}
-```
+## 设计模式
+[《JavaScript设计模式与开发实践》笔记](https://zhaoluting.github.io/2019/01/11/design-patterns/)
+### 相关概念
+- JavaScript是一门基于原型的面向对象语言，它的对象系统是使用原型模式搭建的，没有类的概念，将函数作为一等对象。
+- 很多设计模式都是通过闭包和高阶函数实现的。
+- 所有设计模式的实现都遵循一条原则：找出程序中变化的部分，并将变化封装起来，注重提高可复用和可维护性，保证代码的高内聚低耦合。
+- **鸭子类型**：只关注对象行为，不关注对象本身。
+- **抽象**：提取现实世界中某事物的关键特性，为该事物构建模型的过程。得到的抽象模型(包含属性、操作)称之为类。
+- **封装**：使类具有独立性和隔离性，保证类的高内聚。只暴露给类外部或者子类必须的属性和操作。
+- **继承**：对现有类的一种复用机制。一个类如果继承现有的类，则这个类将拥有被继承类的所有非私有特性（属性和操作）。
+- **多态**：同一操作作用于不同对象上，可产生不同的解释和不同的执行结果。通常使用继承来得到多态效果。
+- **单一职责原则(SRP)**：一个对象（方法）只做一件事。（低耦合）
+- **最少知识原则(LKP)/迪米特法则**：一个软件实体（类、模块、函数等）应当尽可能少地与其他实体发生相互作用。（对象之间减少交互）
+- **开放-封闭原则**：软件实体应该是可以扩展的，但是不可修改。
+- **高阶函数**：指至少满足下列条件之一的函数
+    - 函数可以作为参数被传递，如回调、节流、分时函数。
+    - 函数可以作为返回值输出，如柯里化函数
 
-### 函数柯里化
+#### 函数柯里化
 **定义**：柯里化(Currying)通常也称部分求值，其含义是给函数分步传递参数，每次传递参数后部分应用参数，并返回一个更具体的函数接受剩下的参数，这中间可嵌套多层这样的接受部分参数函数，直至返回最后结果。
 
 ```
@@ -479,27 +562,48 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 
 柯里化其实是有特点的，需要一个闭包保存参数，一个函数来进行递归。在实际使用中使用最多的一个柯里化的例子就是Function.prototype.bind()函数。
 
+### 常见设计模式
+- 原型模式
+    - **定义**：用原型实例指定创建对象的种类，并且通过拷贝这些原型创建新的对象。是一种对象创建型模式，实现关键是语言本身是否提供了clone方法。
+    - **基本规则**：
+        - 所有数据都是对象。
+        - 要得到一个对象，不是通过实例化类，而是找到一个对象作为原型并克隆它。
+        - 对象会记住它的原型。
+        - 如果对象无法响应某个请求，它会把这个请求委托给它自己的原型。
+    - **意义**：不单是一种设计模式，也是一种编程泛型，它构成了JavaScript这门语言的根本。
+- 单例模式
+    - **定义**：保证一个类仅有一个实例，并提供一个访问它的全局访问点。 
+    - **场景**：登录浮窗、全局缓存、window对象等。
+- 策略模式
+    - **定义**：定义一系列算法，各自封装成策略类，对context发起请求时，context将请求委托给对应的策略类。
+    - **意义**：++策略模式是对象多态的完美体现，高阶函数就是一种隐式的策略模式。策略模式已经融入到了JS语言本身中。++
+    - **场景**：游戏动效、验证表单等。
+- 发布-订阅模式(观察者模式)
+    - **定义**：当一个对象的状态发生变化时，所有依赖于它的对象都将得到通知。
+    - **要点**：在JS中是用注册回调函数的形式来代替传统的发布订阅者模式。从架构上看，MVC和MVVM都少不了发布订阅者模式，而且JS本身也是一门基于事件驱动的语言。
+    - **场景**：DOM节点上绑定事件函数；订阅ajax请求的error、succ等事件；模块之间的通信；。
+- 职责链模式
+    - **定义**：一系列可能会处理请求的对象被连接成一条链，请求沿着链传递，直到有对象处理为止。
+    - **场景**：作用域链、原型链、DOM节点的事件冒泡。
 
-## 异步相关
-### 回调
-**定义**：回调函数就是一个参数，将这个函数作为参数传到另一个函数里面，当那个函数执行完之后，再执行传进去的这个函数。这个过程就叫做回调。
 
+### 代码重构技巧
+1. 提炼函数，包括重复代码、条件分支语句等情况
+2. 合理使用循环
+3. 使用return提前让函数退出
+4. 传递对象参数代替过程的参数列表
+5. 尽量减少参数数量
+6. 少用三目运算符（可读性差）
+7. 合理使用链式调用
+8. 分解大类型
 
 
 ## 其他
-### iframe有那些缺点？
-- iframe会阻塞主页面的Onload事件；
-- 搜索引擎的检索程序无法解读，不利于SEO;
-- iframe和主页面共享连接池，而浏览器对相同域的连接有限制，所以会影响页面的并行加载。
-- 使用iframe之前需要考虑这两个缺点。如果需要使用iframe，最好是通过javascript动态给iframe添加src属性值，这样可以绕开以上两个问题。
-
-
-
 ### html5新特性
-1. **语意特性**：有利于代码可读性和SEO。
-2. **多媒体**：用于媒介回放的 video 和 audio 元素。
+1. **语意特性**：有利于代码可读性、SEO及读屏。
+2. **多媒体**：新增了用于媒介回放的 video 和 audio 元素。
 3. **绘图 & 效果**：提供了一个更加分化范围的呈现选择(canvas、webGL)。 
-4. **离线 & 存储**：能够让网页在客户端本地存储数据以及更高效地离线运行（离线资源、在线和离线事件、DOM存储、IndexDB、自web应用程序中使用文件[FileReader]）。 
+4. **离线 & 存储**：能够让网页在客户端本地存储数据以及更高效地离线运行（localStorage、sessionStorage、应用程序缓存等）。 
 5. **设备兼容特性**：提供了前所未有的数据与应用接入开放接口。使外部应用可以直接与浏览器内部的数据直接相连。
 6. **连接特性**：Server-Sent Event和WebSockets这两个特性能够帮助我们实现服务器将数据“推送”到客户端的功能
 7. **性能 & 集成**：提供了非常显著的性能优化和更有效的计算机硬件使用（WebWorkers、XMLHttpRequest2、HistoryAPI、拖放、requestAnimationFrame、全屏API、指针锁定API、在线和离线事件）。
@@ -517,3 +621,23 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 - **Class（类）**：只是个语法糖，实际上还是原型继承，通过extends关键字实现继承。实质是先创造父类的实例对象this（所以必须先调用super方法），然后再用子类的构造函数修改this。
 - **Promise**：用同步的方式去写异步代码
 - **Generators(生成器)**：是能返回一个迭代器的函数。比普通的function多了个星号*，在其函数体内可以使用yield关键字，会在每个yield后暂停，调用next()方法继续。
+
+
+### 箭头函数和普通函数的区别
+- 箭头函数是匿名函数，不能作为构造函数，不能使用new来调用。
+- 箭头函数不绑定this，会捕获其所在的上下文的this值，任何方法都改变不了其this指向。
+- 箭头函数不会自动绑定局部变量：如this、super、arguments、new.target等。
+- 没有原型对象。 
+- 箭头函数没有函数提升。
+- 形参名称不能重复。
+
+### iframe有那些缺点？
+- iframe会阻塞主页面的Onload事件；
+- 搜索引擎的检索程序无法解读，不利于SEO;
+- iframe和主页面共享连接池，而浏览器对相同域的连接有限制，所以会影响页面的并行加载。
+- 使用iframe之前需要考虑这两个缺点。如果需要使用iframe，最好是通过javascript动态给iframe添加src属性值，这样可以绕开以上两个问题。
+
+### doctype是什么
+- 处于HTML文档的头部的<!DOCTYPE>声明不是一个HTML标签，是一个用于告诉浏览器当前HTMl版本的指令，指示web浏览器使用对应的HTML版本编写的只能进行解析。
+- 由于HTML4.01基于SGML，所以在HTML4.01中<!DOCTYPE>声明指向一个DTD（文档类型定义），DTD指定了标记规则以保证浏览器正确渲染内容。HTML5不基于SGML，所以不用指定DTD。
+- <!DOCTYPE html>兼容所有HTML的历史版本和最新的HTML5版本。如果DOCTYPE不存在或格式错误，文档会以兼容模式呈现，浏览器会使用较低的标准模式来解析HTML。
