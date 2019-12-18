@@ -54,8 +54,6 @@ instanceof的左值一般是一个对象，右值一般是一个构造函数，�
 // 最终返回true or false
 ```
 
-
-
 #### toString （推荐）
 toString是Object原型对象上的一个方法，该方法默认返回toString运行时this指向的对象类型，基本上所有对象的类型都可以通过这个方法获取到。 
 ```javascript
@@ -403,7 +401,7 @@ Function.prototype.bind = function (context) {
 - function 的创建、初始化、赋值都被提升了。
 
 #### var 声明的「创建、初始化和赋值」过程
-```
+```javascript
 function fn(){
   var x = 1
   var y = 2
@@ -421,7 +419,7 @@ fn()
 也就是说 var 声明会在代码执行之前就将「创建变量，并将其初始化为 undefined」。
 
 #### let 声明的「创建、初始化和赋值」过程
-```
+```javascript
 {
   let x = 1
   x = 2
@@ -491,7 +489,7 @@ JS 引擎会有一下过程：
 ```
 
 ## 异步编程
-在JavaScript中实现异步的方法：setTimeout、事件监听、观察者模式、$.Deferred、promise、generator、async/await、第三方async库等。
+在JavaScript中异步编程的方法：回调、事件监听、发布/订阅、promise、generator、async/await、第三方async库等。
 ### 回调(callback)
 **定义**：回调函数就是一个参数，将这个函数作为参数传到另一个函数里面，当那个函数执行完之后，再执行传进去的这个函数。这个过程就叫做回调。
 
@@ -499,19 +497,21 @@ JS 引擎会有一下过程：
 [30分钟，让你彻底明白Promise原理](https://segmentfault.com/a/1190000009478377)  
 Promise对象是为了解决"回调函数地狱"（callback hell）而提出的。允许将回调函数的嵌套改成链式调用。
 
-Promise/A+规范扩展了早期的Promise/A proposal提案，我们来解读一下Promise/A+规范。
-- "promise"是一个对象或者函数，该对象或者函数有一个then方法
-- "thenable"是一个对象或者函数，用来定义then方法
-- "value"是promise状态成功时的值
-- "reason"是promise状态失败时的值
-
 - 一个promise必须有3个状态，pending，fulfilled(resolved)，rejected。当处于pending状态的时候，可以转移到fulfilled(resolved)或者rejected状态。当处于fulfilled(resolved)状态或者rejected状态的时候，就不可变。
-- 一个promise必须有一个then方法，then方法接受两个参数：promise.then(onFulfilled,onRejected)。其中onFulfilled方法表示状态从pending——>fulfilled(resolved)时所执行的方法，而onRejected表示状态从pending——>rejected所执行的方法。
-- 为了实现链式调用，then方法必须返回一个promise。promise2=promise1.then(onFulfilled,onRejected)
-
-
+- 一个promise必须有一个then方法，将要在Promise异步操作成功时执行的回调放入callbacks队列，即注册回调函数。then方法接受两个参数：promise.then(onFulfilled,onRejected)。其中onFulfilled方法表示状态从pending——>fulfilled(resolved)时所执行的方法，而onRejected表示状态从pending——>rejected所执行的方法。
+- 创建Promise实例时传入的函数会被赋予一个函数类型的参数，即resolve，它接收一个参数value，代表异步操作返回的结果，当一步操作执行成功后，用户会调用resolve方法，这时候其实真正执行的操作是将callbacks队列中的回调一一执行
+- 为了实现链式调用，then方法必须返回一个promise。promise2 = promise1.then(onFulfilled,onRejected)
+- 通过setTimeout机制，将resolve中执行回调的逻辑放置到`JS`任务队列末尾，以保证在resolve执行时，then方法的回调函数已经注册完成.
 
 ### Generator(ES6)
+
+[ES6入门-Generator 函数的语法](http://es6.ruanyifeng.com/#docs/generator)
+
+- Generator（生成器）函数是 ES6 提供的一种异步编程解决方案，是一个状态机，封装了多个内部状态，执行 Generator 函数会返回一个遍历器对象。
+- Generator 函数有两个特征。一是，`function`关键字与函数名之间有一个星号；二是，函数体内部使用`yield`表达式，定义不同的内部状态（`yield`在英语里的意思就是“产出”）。
+
+- Generator除了`return`语句，还可以用`yield`多次返回值。Generator 函数是分段执行的，yield表达式是暂停执行的标记，而`next()`方法可以恢复执行。
+- Generator为 JavaScript 提供了手动的“惰性求值”的语法功能。也可以不用`yield`表达式，这时就变成了一个单纯的暂缓执行函数。
 
 
 ## 设计模式
@@ -535,7 +535,7 @@ Promise/A+规范扩展了早期的Promise/A proposal提案，我们来解读一�
 #### 函数柯里化
 **定义**：柯里化(Currying)通常也称部分求值，其含义是给函数分步传递参数，每次传递参数后部分应用参数，并返回一个更具体的函数接受剩下的参数，这中间可嵌套多层这样的接受部分参数函数，直至返回最后结果。
 
-```
+```javascript
 //  通用的函数柯里化构造方法
 function curry(func){
     //新建args保存参数，注意，第一个参数应该是要柯里化的函数，所以args里面去掉第一个
@@ -621,6 +621,15 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 - **Class（类）**：只是个语法糖，实际上还是原型继承，通过extends关键字实现继承。实质是先创造父类的实例对象this（所以必须先调用super方法），然后再用子类的构造函数修改this。
 - **Promise**：用同步的方式去写异步代码
 - **Generators(生成器)**：是能返回一个迭代器的函数。比普通的function多了个星号*，在其函数体内可以使用yield关键字，会在每个yield后暂停，调用next()方法继续。
+
+### 严格模式
+- 严格模式可以应用于单个函数或整个脚本，只需在顶部添加"use strict"
+- ES2015 引入的 JS模块自动启用了严格模式，因此无需声明即可启用
+- 严格模式下的变化：
+  - 任何以静默方式失败的代码都将抛出异常，代码不会在错误位置继续运行
+  - 不允许使用无效语法，如不允许对eval和argument执行任何操作
+  - 性能优化，如不再支持 arguments.callee
+  - 填补安全漏洞，如不允许公开函数的 caller 和 arguments
 
 
 ### 箭头函数和普通函数的区别
