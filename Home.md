@@ -1,3 +1,6 @@
+**笔记请点击右侧导航👉**
+
+
 宝典：
 - [InterviewMap,打造最好的面试图谱](https://yuchengkai.cn/docs/zh/)
 - [从输入URL到页面加载的过程？如何由一道题完善自己的前端知识体系！](https://zhuanlan.zhihu.com/p/34453198?group_id=957277540147056640)
