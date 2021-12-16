@@ -23,48 +23,20 @@
 - 导入方式(不推荐)：使用 CSS 规则引入外部 CSS 文件：<style>@import url(style.css);</style>。
 
 
-### 对BFC规范(块级格式化上下文：block formatting context)的理解？
-BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，它的定位体系属于常规文档流。
-- BFC内部和外部区域的渲染相互之间不影响，有自己的一套内部子元素渲染的规则。
-- BFC的区域不会和外部浮动盒子的外边距区域发生叠加。
-- BFC在计算高度的时候，内部浮动元素的高度也要计算在内。
-- 毗邻块盒子的垂直外边距折叠只有他们是在同一BFC时才会发生，通过创建一个新BFC可以防止外边距折叠。
 
-### ::before 和 :hover中双冒号和单冒号有什么区别？解释一下这2个伪元素的作用
-- 单冒号(:)用于CSS3伪类，双冒号(::)用于CSS3伪元素。
--  双冒号是在css3规范中引入的，用于区分伪类和伪元素。对于CSS2之前已有的伪元素，比如:before，单冒号和双冒号的写法::before作用是一样的。如果网站只需兼容webkit、firefox、opera等浏览器，建议对于伪元素采用双冒号的写法，如果不得不兼容IE浏览器，还是用CSS2的单冒号写法比较安全。
-- 伪类与伪元素都是用于向选择器加特殊效果，伪类的效果可以通过添加实际的类来实现，伪元素的效果可以通过添加实际的元素来实现，它们的本质区别就是是否抽象创造了新元素，伪类与伪元素优先级分别与类、标签优先级相同。
-
-
-### z-index相关
-- 有A、B两个同级div，B内有个子元素C，A的z-index为10，B的z-index为9，C的z-index为11，三个的叠层顺序？
-    - z-index只可比较同级元素。A > C > B，会先比较父级的
-- z-index:0(默认值)和 auto的区别
-    - z-index:0会创建一个新的层叠上下文,而auto不会。
-
-### rem 和em
-rem和em很容易混淆，其实两个都是css的单位，并且也都是相对单位，只不过一个计算的规则是依赖根元素一个是依赖父元素计算。
-- em作为font-size的单位时，其代表父元素的字体大小，em作为其他属性单位时，代表自身字体大小。em做弹性布局的缺点在于一旦某个节点的字体大小发生变化，那么其后代元素都得重新计算。
-- rem作用于非根元素时，相对于根元素字体大小；rem作用于根元素字体大小时，相对于其出初始字体大小。
-
-
-### CSS层叠上下文
-**定义**：每一个盒子处在三维空间中。除了水平轴和垂直轴外，还有一个z轴（z-axis），这三个轴共同决定了盒子在三维空间中的位置。 
-
-**层叠上下文顺序(由上而下)**:
-- 正z-index
-- z-index: auto或z-index: 0
-- line/link-block
-- float
-- block块状盒子
-- 负z-index
-- background/border
+### 百分比
+- 宽度（width）、间距（maring/padding）支持百分比值，但默认的相对参考值是包含块的宽度。
+- 高度（height）百分比的大小是相对其父级元素高的大小。
+- 边框圆角半径（border-radius）支持百分比值，但水平方向相对参考值是盒子的宽度，垂直方向相对参考值是盒子的高度。
+- 文本大小（font-size）支持百分比值，但相对参考值是父元素的font-size的值。
+- 边框（border）不支持百分值、盒阴影（box-shadow）、文本阴影（text-shadow）不支持百分比值。
 
 
 ### 什么是CSS 预处理器 / 后处理器？
-- 预处理器例如：LESS、Sass、Stylus，用来预编译Sass或less，增强了css代码的复用性，还有层级、mixin、变量、循环、函数等，具有很方便的UI组件模块化开发能力，极大的提高工作效率。
+- 预处理器例如：Less、Sass、Stylus，用来预编译Sass或less，增强了css代码的复用性，还有层级、mixin、变量、循环、函数等，具有很方便的UI组件模块化开发能力，极大的提高工作效率。
  - 后处理器例如：PostCSS，通常被视为在完成的样式表中根据CSS规范处理CSS，让其更有效；目前最常做的是给CSS属性添加浏览器私有前缀，实现跨浏览器兼容性的问题。
 
+**less特性**：变量、嵌套、合并Merge、混合mixin、导入@import、插件@plugin、属性/变量访问器、函数
 
 ### CSS动画
 - animation（动画）：用于设置动画属性，他是一个简写的属性，包含6个属性。
@@ -74,7 +46,69 @@ rem和em很容易混淆，其实两个都是css的单位，并且也都是相对
 
 ### canvas 和 svg 常用API
 
+
 ## 布局模型
+### 对BFC规范(块级格式化上下文：block formatting context)的理解？
+BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，它的定位体系属于常规文档流。
+- BFC内部和外部区域的渲染相互之间不影响，有自己的一套内部子元素渲染的规则。
+- BFC在计算高度的时候，内部浮动元素的高度也要计算在内。
+- 外边距折叠只会发生在属于同一BFC的块级元素之间。
+- 浮动不会影响其它BFC中元素的布局，清除浮动只能清除同一BFC中在它前面的元素的浮动。
+
+**作用**
+- 清除内部浮动，触发父div的BFC，使子元素都处在父div的同一个BFC区域之内，如：防止字体环绕。
+- 分别处于不同BFC时，可以防止margin重叠。
+- 多列布局中使用BFC（双飞翼、圣杯）。
+
+**创建块格式化上下文的方式**：根元素、浮动元素、绝对定位元素、行内块元素、表格单元格、表格标题、匿名表格单元格元素、overflow计算值不为visible的块元素、display为flow-root、contain为layout或content或paint、弹性元素、网格元素、多列容器、column-span为all的元素始终会创建一个新的BFC。
+
+参考文章：[块格式化上下文](https://developer.mozilla.org/zh-CN/docs/Web/Guide/CSS/Block_formatting_context)
+
+### 清除浮动
+清除浮动是为了清除使用浮动元素产生的影响，父级元素的高度会因为浮动的子元素而塌陷。
+- 设置父元素`overflow:hidden/auto`和`*zoom:1`或者`display: table`属性来闭合浮动，触发BFC。
+- 在浮动元素末尾添加一个空的标签例如`<div style="clear:both"></div>`，或者`<br clear="all"/>`。（clear属性不允许被清除浮动的元素的左边/右边挨着浮动元素）
+- 父元素也设置浮动。
+- (推荐)在浮动元素的末尾添加一个空元素。除了`clear：both`用来闭合浮动的，其他代码无非都是为了隐藏掉content生成的内容。
+
+```css
+// 全浏览器通用的clearfix方案【推荐】
+.clearfix::before, .clearfix::after { // 加入:before以解决现代浏览器上边距折叠的问题
+  content: " ";
+  display: table;
+}
+.clearfix::after {
+  clear: both;
+}
+.clearfix {
+  *zoom: 1; // IE浏览器的专有属性，它可以设置或检索对象的缩放比例。
+}
+```
+
+### ::before 和 :hover中双冒号和单冒号有什么区别？解释一下这2个伪元素的作用
+- 单冒号(:)用于CSS3伪类，双冒号(::)用于CSS3伪元素。
+- 双冒号是在css3规范中引入的，用于区分伪类和伪元素。对于CSS2之前已有的伪元素，比如:before，单冒号和双冒号的写法::before作用是一样的。如果网站只需兼容webkit、firefox、opera等浏览器，建议对于伪元素采用双冒号的写法，如果不得不兼容IE浏览器，还是用CSS2的单冒号写法比较安全。
+- 伪类与伪元素都是用于向选择器加特殊效果，伪类的效果可以通过添加实际的类来实现，伪元素的效果可以通过添加实际的元素来实现，它们的本质区别就是是否抽象创造了新元素，伪类与伪元素优先级分别与类、标签优先级相同。
+
+
+### CSS层叠上下文
+**定义**：每一个盒子处在三维空间中。除了水平轴和垂直轴外，还有一个z轴（z-axis），这三个轴共同决定了盒子在三维空间中的位置。 
+**层叠上下文顺序(由上而下)**:
+- 正z-index
+- z-index: auto或z-index: 0
+- line/link-block
+- float
+- block块状盒子
+- 负z-index
+- background/border
+
+**z-index相关**:
+- 有A、B两个同级div，B内有个子元素C，A的z-index为10，B的z-index为9，C的z-index为11，三个的叠层顺序？
+    - z-index只可比较同级元素。A > C > B，会先比较父级的
+- z-index:0(默认值)和 auto的区别
+    - z-index:0会创建一个新的层叠上下文,而auto不会。
+
+
 ### 盒子模型
 - 盒模型：内容(content)、内边距(padding)、 边框(border)、外边距(margin)；
 - box-sizing: W3C盒子模型(content-box)、IE盒子怪异模型(border-box)、继承父元素属性值(inherit);
@@ -147,7 +181,7 @@ static、relative没有脱离文档流。
 ##### 水平空隙
 - 情况：li之间有空白间隔、一排inline-block元素之间有间隙
 - 原因：是因为换行引起的，换行会变成一个空白，空白会被解析为DOM中的文本节点。
-- 解决办法：父元素添加font-size:0；代码不换行。
+- 解决办法：父元素设置font-size:0；父元素设置letter-spacing: -8px；代码不换行；。
 
 
 ### 三种基本的布局模型：Flow、Layer、Float。
@@ -302,33 +336,33 @@ Grid(网格) 布局是一个基于网格的二维布局系统（行与列），�
 ```
 
 ## 实践应用
-### 请解释一下为什么需要清除浮动？清除浮动的方式
-清除浮动是为了清除使用浮动元素产生的影响，父级元素的高度会因为浮动的子元素而塌陷。
-- 设置父元素 overflow:hidden/auto 和*zoom:1或者display: table 属性来闭合浮动,触发BFC。
-- 在浮动元素末尾添加一个空的标签例如\<div style="clear:both"><\/div>，或者<br clear="all"\/>。
-- 父元素也设置浮动。
-- (推荐)在浮动元素的末尾添加一个空元素。除了clear：both用来闭合浮动的，其他代码无非都是为了隐藏掉content生成的内容。
-
-```css
-.clearfix::before, .clearfix::after {
-  content: " ";
-  display: table;
-}
-.clearfix::after {
-  clear: both;
-}
-.clearfix {
-  *zoom: 1; // IE浏览器的专有属性，它可以设置或检索对象的缩放比例。
-}
-```
+### 移动端适配
+参考文章：[rem, vw, 还是...? 各凭本事的移动端适配方案](https://juejin.cn/post/6844903693020758029)
+- rem方案：
+  - rem和em：rem和em很容易混淆，其实两个都是css的单位，并且也都是相对单位，只不过一个计算的规则是依赖根元素一个是依赖父元素计算。
+    - em作为font-size的单位时，其代表父元素的字体大小，em作为其他属性单位时，代表自身字体大小。em做弹性布局的缺点在于一旦某个节点的字体大小发生变化，那么其后代元素都得重新计算。
+  - rem作用于非根元素时，相对于根元素字体大小；rem作用于根元素字体大小时，相对于其出初始字体大小。
+  - 缺点：需要用js额外设置字体大小，强制设置根元素的字体大小，在webview中部分机型下用户设置系统默认字体大小会造成布局错乱
+- vw方案：
+  - 原理：1vw就等于屏幕宽度的1%。
+  - 使用`postcss-px-to-viewport` + `postcss-loader`
+  - 缺点：没能很好的解决 1px 边框在高清屏下的显示问题，需要自行处理。由于vw方案是完全的等比缩放，在完全等比还原设计稿的同时带来的一个问题是无法很好的限定一个最大最小宽度值。
 
 
+### 移动端1px
+原因：像素可以分为物理像素（CSS像素）和设备像素。在PC端上像素可以称为CSS像素，PC端上dpr（设备像素比）为1。如果是Retina高清屏幕，那么dpr的值可能为2或者3，那么当pc端上1px时，在移动端上就会是2px或者3px。
 
-### 元素竖向的百分比设定是相对于容器的高度吗?
-对于height属性取值百分比，是现对于容器高度的;对于margin-top、margin-bottom、padding-top、padding-bottom这些竖直方向的内外边距属性的百分比取值，参考的是容器的宽度。
+**方案**
+- 使用`transform: scale`缩放实现，元素的伪元素下设置scale属性，对1px高度线条进行0.5倍缩放。
+- 通过`linear-gradient`线性渐变，也可以实现移动端1px的线。原理大致是使用渐变色，上部分为白色，下部分为黑色。这样就可以将线从视觉上看只有1px。
+- 设置background-image，base64编码实现或者base64编码嵌入SVG。
+- 也可以通过meta视口标签根据不同的dpr对不同的页面进行缩放。这需要通过JS进行动态的设置。比如想设置1px的线，在dpr=2情况下，页面就缩放到原来的一半。
 
 
-
+### 瀑布流
+- 不建议使用CSS布局，大部分都是使用JS实现的
+- 纯CSS可以使用column-count和column-gap来实现瀑布流布局，适合简单的瀑布流排版，缺点是图片顺序是从上到下排列
+- 纯CSS使用flex布局也可以实现，flex-direction设置为colunm，再使用order值来改变图片顺序，从而满足有从左至右排序的要求，缺点是缩放浏览器宽度后，布局会变混乱。
 
 ### 如何水平垂直居中div（几种典型方法）
 - margin（水平居中）：div设置宽度并添加margin:0 auto属性。
@@ -352,6 +386,17 @@ div{
  	background-color: pink;
  }
 ```
+- translate
+```css
+.box3{
+    position: absolute;
+    top:50%;
+    left:50%;
+    width:100%;
+    transform:translate(-50%,-50%);
+    text-align: center;
+}
+```
 - table-cell
 ```css
 .box1{
@@ -361,7 +406,6 @@ div{
 }
 ```
 - display:flex
-
 ```css
 .box2{
     display: flex;
@@ -377,22 +421,7 @@ div{
 }
 .box2 span{margin: auto;}
 ```
-
-
-- translate
-
-```css
-.box3{
-    position: absolute;
-    top:50%;
-    left:50%;
-    width:100%;
-    transform:translate(-50%,-50%);
-    text-align: center;
-}
-```
 - :after占位
-
 ```css
 .box4{
   text-align:center;
@@ -411,8 +440,6 @@ div{
   vertical-align:middle;
 }
 ```
-
-### css实现两边定宽，中间自适应-圣杯布局
 
 ### css实现左侧固定宽度，右侧宽度自适应的五种方式
 ```css
@@ -486,4 +513,91 @@ div{
 	position: absolute;
 	left: 200px;
 }
+```
+
+### css实现两边定宽，中间自适应
+参考文章：[css三列布局--两边固定中间自适应和中间固定两边自适应](https://blog.csdn.net/a18792627168/article/details/79686746)
+- **flex布局**：将父元素box设为display:flex;可将box设置为弹性盒模型进行布局
+- **float**：让左右元素浮动，缺点是中间元素必须置于二者之后，不然right元素会进入下一行
+- **position绝对定位**：center居中并利用margin为左右两边留出位置，左右绝对定位
+- **中间宽度calc计算**：三个元素都向左浮动，左右定宽，中间的对其进行计算，让100%宽度减去左右宽度，即为中间宽度
+- **双飞翼布局**：
+```html
+	<head>
+		<style type="text/css">
+			body {min-width: 550px;}
+			.col {float: left;}			
+			#main {
+				width: 100%;
+				height: 200px;
+				background-color: #ccc;
+			}			
+			#main-wrap {
+				margin: 0 190px;/*这是圣杯和双飞翼最明显的区别，在main内部使用的是margin，而圣杯是直接在container部分使用padding*/		
+			}
+                        #left,#right {
+				width: 190px;
+				height: 200px;
+				background-color: #0000FF;
+			}	
+			#left{
+				margin-left: -100%;
+			}		
+			#right {
+				margin-left: -190px;
+				background-color: #FF0000;
+			}
+		</style>
+	</head>
+	<body>
+		<div id="container">
+		    <div id="main" class="col">
+		        <div id="main-wrap"> #main </div>
+		    </div>
+		    <div id="left" class="col">#left</div>
+		    <div id="right" class="col">#right</div>
+		</div>
+	</body>
+```
+- **圣杯布局**：
+```html
+  <!-- 圣杯布局的缺点：浏览器无限放大时，或者当main部分的宽小于left部分时就会发生布局混乱。 -->
+	<head>
+		<style type="text/css"> 
+		.wrapper {
+			padding: 0 100px; 
+			overflow:hidden;
+		}
+		.col {
+			position: relative; 
+			float: left;
+		}
+		.main {
+			width: 100%;
+			height: 200px;
+			background:yellow;
+		}
+		.left,.right {
+			width: 100px; 
+			height: 200px; 
+			background:red;
+		}
+		.left{
+			margin-left: -100%;
+			left: -100px;
+		}
+		.right {
+			margin-left: -100px; 
+			right: -100px;
+		}
+		
+		</style>
+	</head>
+	<body>
+		<section class="wrapper">
+		    <section class="col main">main</section>
+		    <aside class="col left">left</aside>
+		    <aside class="col right">right</aside>
+		</section>
+	</body>
 ```

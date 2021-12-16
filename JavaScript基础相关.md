@@ -1,13 +1,7 @@
-
-
 ## 数据类型相关
-参考：[js中判断数据类型的四种方法](https://blog.csdn.net/liwenfei123/article/details/77978027)
 ### 分类
-- **基本类型（简单/原始/值类型）**：String、Number、Boolean、Undefined、Null、Symbol(创建后独一无二且不可变的数据类型 )
+- **基本类型（简单/原始/值类型）**：String、Number、Boolean、Undefined（已声明但没初始化）、Null（不是对象）、Symbol(创建后独一无二且不可变的数据类型)
 - **引用类型（复杂/对象类型）**：Object、Array、Date、Function等。
-
-> null 是一个对象(空对象, 没有任何属性和方法)；  
-undefined表示一个变量声明了没有初始化(赋值)；
 
 ### 判断方法
 值类型推荐用typeof判断，内置引用类型推荐用toString，自定义引用类型推荐用constructor。数组推荐直接用Array.isArray。
@@ -21,7 +15,7 @@ typeof 1;              // number
 typeof Symbol();       // symbol
 typeof true;           // boolean
 typeof undefined;      // undefined
-typeof null;           // object，未具体
+typeof null;           // object（bug，null的底层二进制表示全是0，前3位为0会被判为object）
 typeof [] ;            // object，未具体
 typeof new Function(); // function
 typeof String;         // function
@@ -96,9 +90,9 @@ var c = String(a); // 显式
 原因：计算机内部的信息都是由二进制方式表示的，即0和1组成的各种编码，但由于某些浮点数没办法用二进制准确的表示出来，也就带来了一系列精度问题。  
 
 **如何解决**：
-- 通过升幂，将小数转为计算机能精准识别的整数，计算完再降幂。例如: (0.1\*10+0.2\*10)/10=0.3 
+- 通过升幂，将小数转为计算机能精准识别的整数，计算完再降幂。例如:` (0.1 * 10 + 0.2 * 10) / 10`
 - 使用tofixed函数，对于金额数要求高的场景不建议。
-- 在 ES6 中为我们提供了一个属性：Number.EPSILON
+- 在 ES6 中为我们提供了一个最小精度属性：`Number.EPSILON`
 
 ```javascript
 function numbersEqual(a,b){
@@ -108,10 +102,16 @@ var a=0.1+0.2， b=0.3;
 console.log(numbersEqual(a,b));    //true
 ```
 
+### 拷贝
+- 浅拷贝：`Object.assign()`、展开运算符、`concat()`数组浅拷贝、`slice()`数组浅拷贝
+- 深拷贝：`JSON.parse(JSON.stringify(obj))`（不支持拷贝有循环引用的对象，不支持拷贝Function、RegExp、Date、Set、Symbol等特殊对象）、手动实现、
+
 ## JavaScript原型、原型链及继承相关
 javaScript没有提供传统面向对象语言中的类式继承，而是通过**原型委托**的方式来实现对象与对象之间的继承。
 
-参考文章：[JS原型和原型链](https://blog.csdn.net/haoaiqian/article/details/79825620)、[JS实现继承的几种方式](https://www.cnblogs.com/humin/p/4556820.html)、[最详尽的 JS 原型与原型链终极详解，没有「可能是」。](https://www.jianshu.com/p/dee9f8b14771)
+参考文章：[继承与原型链](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Inheritance_and_the_prototype_chain)、[JS实现继承的几种方式](https://www.cnblogs.com/humin/p/4556820.html)、[最详尽的 JS 原型与原型链终极详解，没有「可能是」。](https://www.jianshu.com/p/dee9f8b14771)
+
+<img src="http://www.mollypages.org/tutorials/jsobj_full.jpg" width="300"/>
 
 - **原型**：所有函数都拥有prototype属性，在函数的创建过程中由js编译器自动添加的一个默认属性。JavaScript对象是通过引用来传递的，当修改原型时，与之相关的对象也会继承这一改变。
 - **prototype(显式原型)**：
@@ -119,25 +119,24 @@ javaScript没有提供传统面向对象语言中的类式继承，而是通过*
     - 本质上来讲，原型对象是一个普通对象，是函数对象的构造函数创建的一个实例。
     - 显式原型用来实现基于原型的继承与属性的共享。
     - 存在一个特例Function，Function.prototype是原型对象，本质却是函数对象。作为一个函数对象，又没有prototype属性。
-- **\_\_proto\_\_(隐式原型)**：
+- **`__proto__`(隐式原型)**：
     - 一个对象的隐式原型指向构造该对象的构造函数的原型，这也保证了实例能够访问在构造函数原型中定义的属性和方法。
-    - Person.\_\_proto\_\_ = Person.constructor.prototype。
+    - `Foo.__proto__ = Foo.constructor.prototype`。
     - 隐式原型的作用：原型链指针，构成原型链，同样用于实现基于原型的继承。
 - **constructor(构造函数)**：
     - 在默认情况下，所有的原型对象都会自动获得一个constructor属性，这个属性指向prototype属性所在的函数。
-    - Person.prototype.constructor == Person
-    - 原型对象（Person.prototype）是构造函数（Person）的一个实例。
+    - `Foo.prototype.constructor == Foo`
 - **原型链**：
-    - \_\_proto\_\_是任何对象都有的属性(null和undefined除外)，而JS里万物皆对象，所以会形成一条\_\_proto\_\_连起来的链。
+    - `__proto__`是任何对象都有的属性(null和undefined除外)，而JS里万物皆对象，所以会形成一条`__proto__`连起来的链。
     - 当JS引擎查找对象属性时，先查找对象本身是否存在该属性，不存在时会在原型链上查找，但不会查找自身的prototype。
     - 原型链是实现继承的主要方法。其基本思想是：利用原型让一个引用类型继承另一个引用类型的属性和方法。
-- **函数对象**：由函数new Function()创建得来的对象都是函数对象。函数对象拥有\_\_proto\_\_属性和prototype属性。
-- **普通对象**：除函数对象外的对象都是普通对象，且只有指向原型链的\_\_proto\_\_属性，没有prototype属性。
+- **函数对象**：由函数new Function()创建得来的对象都是函数对象。函数对象拥有`__proto__`属性和prototype属性。
+- **普通对象**：除函数对象外的对象都是普通对象，且只有指向原型链的`__proto__`属性，没有prototype属性。
 - **概览**：
     - Function原型链的尽头是Object，而Object原型链尽头是null。
-    - **Object.prototype.\_\_proto\_\_ === null**。
-    - 所有函数对象的\_\_proto\_\_都指向Function.prototype，它是一个空函数（Empty function）。
-    - 原型对象的\_\_proto\_\_都指向Object.prototype
+    - **`Object.prototype.__proto__ === null`**。
+    - 所有函数对象的`__proto__`都指向Function.prototype，它是一个空函数（Empty function）。
+    - 原型对象的`__proto__`都指向Object.prototype
 
 
 ### 继承的几种方法
@@ -150,9 +149,9 @@ function Animal(){
     this.species = "动物";
 }
 function Cat(name,color){
-　Animal.apply(this, arguments);
-　this.name = name;
-　this.color = color;
+    Animal.apply(this, arguments);
+    this.name = name;
+    this.color = color;
 }
 var cat1 = new Cat("大毛","黄色");
 alert(cat1.species); // 动物
@@ -164,8 +163,8 @@ function Animal(){
     this.species = "动物";
 }
 function Cat(name,color){
-　　this.name = name;
-　　this.color = color;
+    this.name = name;
+    this.color = color;
 }
 // 将Cat的prototype对象指向一个Animal的实例
 Cat.prototype = new Animal();
@@ -187,8 +186,8 @@ function extend2(Child, Parent) {
     var c = Child.prototype;
     for (var i in p) {
         c[i] = p[i];
-　　}
-　　c.uber = p;
+    }
+    c.uber = p;
 }
 // 使用的时候，这样写：
 extend2(Cat, Animal);
@@ -245,8 +244,7 @@ var cat = new Cat("Tom");
 ```
 
 ### JS中对象被创建的方式
-1. 由构造函数构造出来，即new 的方式  
-
+1. 由构造函数构造出来，即new 的方式
 ```javascript
 // new的实质
 var obj  = {}; // 创建一个新对象
@@ -254,19 +252,16 @@ obj.__proto__ = Base.prototype; // __proto__指向了Base.prototype对象
 Base.call(obj); // 将构造函数的作用域赋给新对象并执行构造函数中的代码
 ```
 2. ES5中的Object.create() 
-
 ```javascript
 // Object.create的实质
 // new关键字创建的对象会保留原构造函数的属性，而Object.create不会。
-Object.create = function(p) {
-    function f(){};
-    f.prototype = p;
-    return new f();
+Object.create = function(Base) {
+    function f(){}; // 创建一个空函数
+    f.prototype = Base;  // 函数的prototype指向Base函数
+    return new f(); // 让实例的_proto_指向函数f的prototype，也就是Base函数
 }
 ```
-
 3. 对象字面量的方式
-
 ```javascript
 // 字面量的方式是一种为了开发人员更方便创建对象的一个语法糖，本质就是:
 var o = new Object(); 
@@ -276,36 +271,31 @@ o.yy=yy;
 
 
 ## 执行上下文
-### 执行上下文简单解释
-- JS有执行上下文
-- 浏览器首次载入脚本，它将创建全局执行上下文，并压入执行栈栈顶（不可被弹出）
-- 然后每进入其它作用域就创建对应的执行上下文并把它压入执行栈的顶部
-- 一旦对应的上下文执行完毕，就从栈顶弹出，并将上下文控制权交给当前的栈。
-- 这样依次执行（最终都会回到全局执行上下文）
+### 简单解释
+- 执行上下文的三种类型：全局环境、函数环境、eval环境。
+- 每一个执行上下文，都有三个重要属性：变量对象、作用域链、this
+- 浏览器首次载入脚本，它将创建全局执行上下文，并压入执行栈栈顶（不可被弹出）；然后每进入其它作用域就创建对应的执行上下文并把它压入执行栈的顶部；一旦对应的上下文执行完毕，就从栈顶弹出，并将上下文控制权交给当前的栈；这样依次执行，最终都会回到全局执行上下文。
+- 生命周期：创建阶段（创建变量对象和作用域链、确定this指向）、执行阶段、回收阶段
 
-每一个执行上下文，都有三个重要属性：
-- 变量对象(Variable object，VO)
-- 作用域链(Scope chain)
-- this
-
-
-### 作用域链
-- 全局函数无法查看局部函数的内部细节，但局部函数可以查看其上层的函数细节，直至全局细节。
-- 当需要从局部函数查找某一属性或方法时，如果当前作用域没有找到，就会上溯到上层作用域查找，直至全局函数，这种组织形式就是作用域链。
+### 作用域
+- **作用域**：作用域规定了如何查找变量，即确定当前执行代码对变量的访问权限。
+- **词法作用域**：JavaScript采用的是词法作用域，定义过程发生在代码的书写阶段，词法作用域由写代码时将变量和块作用域写在哪里决定的。
+- **动态作用域**：动态作用域是在运行时确定的，关注函数从何处调用，像this机制。
+- **作用域链**：全局函数无法查看局部函数的内部细节，但局部函数可以查看其上层的函数细节，直至全局细节。当需要从局部函数查找某一属性或方法时，如果当前作用域没有找到，就会上溯到上层作用域查找，直至全局函数，这种组织形式就是作用域链。
 
 ### this
 this是执行上下文环境的一个属性，而不是某个变量对象的属性，总是指向一个对象。
-- 在全局环境下，this 始终指向全局对象window；
+- 在全局环境下，this始终指向全局对象window；
 - 当函数作为对象的方法被调用时，this指向该对象；
 - 当函数不作为对象属性被调用时(普通函数方式)，this总是指向它的直接调用者；
-    - 非严格模式下，this 默认指向全局对象window；
-    - 而严格模式下， this为undefined；
+    - 非严格模式下，this默认指向全局对象window；
+    - 而严格模式下，this为undefined；
 - 构造函数下，this与被创建的新对象绑定；
 - DOM事件，this指向触发事件的元素；
 - 箭头函数不绑定this，它会在定义函数时捕获其所在（即定义的位置）上下文的this值，作为自己的this值，无法更改，不能用call()或者apply()进行绑定。
 
 #### 改变this指向的几种方法以及之间的区别
-##### 1、 call,apply
+**1、 call,apply**
 **相同点**：
 - 方法的含义、功能都是一样的，即调用一个对象的一个方法，用另一个对象替换当前对象，改变this的指向。
 - 在特定的作用域中调用函数，等于设置函数体内this对象的值，以扩充函数赖以运行的作用域。都是为了实现多重继承
@@ -328,7 +318,7 @@ People.sayHello.apply(me, ['欢迎光临', '~'])  // 你好，顾客，欢迎光
 - call可以传入多个参数；apply只能传入两个参数，其第二个参数往往是作为数组形式传入。
 - call是包装在apply上的语法糖。
 
-##### 2、bind
+**2、bind**
 - bind第一个参数是this的指向，从第二个参数开始是接收的参数列表。bind 方法传递给调用函数的参数可以逐个列出，也可以写在数组中。
 - 创建一个函数的实例，其this值会被绑定给传入bind()函数的值，然后将函数返回。
 - bind返回对应的函数，便于稍后调用；apply，call则是立即调用。
@@ -350,7 +340,7 @@ var personSay = People.sayHello.bind(me, '欢迎光临');
 personSay('~'); // 你好，顾客，欢迎光临~
 ```
 
-##### 手动实现bind
+**手动实现bind**
 [MDN官方实现方法](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Function/bind)
 ```JavaScript
 Function.prototype.bind = function (context) {
@@ -457,8 +447,8 @@ JS 引擎会有一下过程：
 也就是说function声明会在代码执行之前就「创建、初始化并赋值」。
 `
 
-### 什么是闭包（closure），为什么要用它？
-**定义**：指有权访问另一个函数作用域中变量的函数。   
+### 闭包
+**定义**：指有权访问另一个函数作用域中变量的函数，可以在一个内层函数中访问到其外层函数的作用域。
 **常见方式**：函数内创建内部函数，外部通过内部函数访问此函数的局部变量。  
 
 **作用**：
@@ -486,6 +476,22 @@ JS 引擎会有一下过程：
     })(i);
  }
  </script>
+```
+```javascript
+var Counter = (function() {
+  var privateCounter = 0;
+  return {
+    increment: function() {
+      privateCounter += 1;
+    },
+    value: function() {
+      return privateCounter;
+    }
+  }
+})();
+console.log(Counter.value()); /* logs 0 */
+Counter.increment();
+console.log(Counter.value()); /* logs 1 */
 ```
 
 ## 异步编程
@@ -598,6 +604,46 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 8. 分解大类型
 
 
+
+## es6新特性
+参考：[ES6入门-阮一峰](https://es6.ruanyifeng.com/)、[你不知道的JavaScript](https://zhaoluting.github.io/book-dontKnowJS/#ES6%E5%8F%8A%E6%9B%B4%E6%96%B0%E7%89%88%E6%9C%AC)
+**重要特性**
+- **块级作用域的变量**：let和const
+- **Symbol**：通过Symbol函数生成，凡是属性名属于Symbol类型，就都是独一无二的，可以保证不会与其他属性名产生冲突。
+- **Set数据结构**：类似于数组，但是成员的值都是唯一的，没有重复的值。WeakSet的成员只能是对象，而不能是其他类型的值。
+- **Map数据结构**：类似于对象(键/值对)，但是键值并非只能为字符串，而是可以使用任何值，甚至是另一个对象或map。WeakMap(只)接受对象作为键，这些对象是被弱持有的。
+- **箭头函数**：不需要 function 关键字来创建函数，省略 return 关键字，继承当前上下文的 this 关键字。
+- **模板字面量**：使用倒引号``拼接字符串，用${expression}表示占位符。
+- **解构赋值**：针对可迭代对象的iterator接口，通过遍历器按顺序获取对应的值进行赋值。例如`const [x, y, z] = point`或`const {x, y, z} =  point`。
+- **对象字面量简写法**：如`const point = {x: x}`可简写为`const point = {x}`。
+- **展开运算符**：用...将字面量对象展开为多个元素
+- **对象新增方法**：`Object.is()`、`Object.assign()`、`__proto__`、`Object.keys()`、`Object.values()`等
+- **模块化**：文件通过export暴露接口，通过import引用其他文件的内容。
+- **函数默认参数**：`function foo(num = 200) { return num }`
+- **Class（类）**：只是个语法糖，实际上还是原型继承，通过extends关键字实现继承。实质是先创造父类的实例对象this（所以必须先调用super方法），然后再用子类的构造函数修改this。
+- **Promise**：用同步的方式去写异步代码
+- **Iterator 和 for...of 循环**：Iterator是一种接口，为各种不同的数据结构提供统一的访问机制。Iterator接口主要供for...of消费，使得数据结构的成员能够按某种次序排列。
+- **Generators(生成器)**：是能返回一个迭代器的函数。比普通的function多了个星号*，在其函数体内可以使用yield关键字，会在每个yield后暂停，调用`next()`方法继续。
+- **Proxy**：在目标对象之前架设一层“拦截”，外界对该对象的访问，都必须先通过这层拦截，因此提供了一种机制，可以对外界的访问进行过滤和改写。
+- **Reflect**：Reflect对象与Proxy对象一样，也是ES6为了操作对象而提供的新API。它修改某些Object方法的返回结果，让其变得更合理。
+- **尾调用优化**：尾调用是指某个函数的最后一步是调用另一个函数。只保留内层函数的调用帧。如果所有函数都是尾调用，那么完全可以做到每次执行时，调用帧只有一项，这将大大节省内存。
+
+
+### ES6 WeakMap应用场景
+WeakMap(只)接受对象作为键，这些对象是被弱持有的，也就是说如果对象本身被垃圾回收的话，在WeakMap中的这个项目也会被移除。
+- 对DOM进行操作并持有DOM节点，使用WeakMap可以使得DOM节点被其他代码逻辑删除了之后，可以方便内存被回收，防止内存泄漏
+- 部署私有属性，比如某个类的两个内部属性，是实例的弱引用，如果删除实例，它们也就随之消失，不会造成内存泄漏。
+
+
+### 箭头函数和普通函数的区别
+- 箭头函数没有自己的this对象，内部的this指向是固定的，是定义时上层作用域中的this。
+- 箭头函数是匿名函数，不能作为构造函数，不能使用new来调用。
+- 不可以使用arguments对象，该对象在函数体内不存在。如果要用，可以用 rest 参数代替。
+- 不可以使用yield命令，因此箭头函数不能用作 Generator 函数。
+- 没有原型对象，没有函数提升，形参名称不能重复。
+
+
+
 ## 其他
 ### html5新特性
 1. **语意特性**：有利于代码可读性、SEO及读屏。
@@ -608,19 +654,6 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 6. **连接特性**：Server-Sent Event和WebSockets这两个特性能够帮助我们实现服务器将数据“推送”到客户端的功能
 7. **性能 & 集成**：提供了非常显著的性能优化和更有效的计算机硬件使用（WebWorkers、XMLHttpRequest2、HistoryAPI、拖放、requestAnimationFrame、全屏API、指针锁定API、在线和离线事件）。
 
-### es6新特性
-- **块级作用域的变量**：let和const
-- **箭头函数**：不需要 function 关键字来创建函数，省略 return 关键字，继承当前上下文的 this 关键字。
-- **模板字面量**：使用倒引号``拼接字符串，用${expression} 表示占位符。
-- **解构**：例如const [x, y, z] = point或const {x, y, z} =  point。
-- **对象字面量简写法**：如const point = {x: x}可简写为const point = {x}。
-- **展开运算符**：用...将字面量对象展开为多个元素
-- **for...of循环**：只循环访问对象中的值。
-- **模块化**：文件通过export暴露接口，通过import引用其他文件的内容。
-- **函数默认参数**：function foo(num = 200) { return num }
-- **Class（类）**：只是个语法糖，实际上还是原型继承，通过extends关键字实现继承。实质是先创造父类的实例对象this（所以必须先调用super方法），然后再用子类的构造函数修改this。
-- **Promise**：用同步的方式去写异步代码
-- **Generators(生成器)**：是能返回一个迭代器的函数。比普通的function多了个星号*，在其函数体内可以使用yield关键字，会在每个yield后暂停，调用next()方法继续。
 
 ### 严格模式
 - 严格模式可以应用于单个函数或整个脚本，只需在顶部添加"use strict"
@@ -632,14 +665,6 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
   - 填补安全漏洞，如不允许公开函数的 caller 和 arguments
 
 
-### 箭头函数和普通函数的区别
-- 箭头函数是匿名函数，不能作为构造函数，不能使用new来调用。
-- 箭头函数不绑定this，会捕获其所在的上下文的this值，任何方法都改变不了其this指向。
-- 箭头函数不会自动绑定局部变量：如this、super、arguments、new.target等。
-- 没有原型对象。 
-- 箭头函数没有函数提升。
-- 形参名称不能重复。
-
 ### iframe有那些缺点？
 - iframe会阻塞主页面的Onload事件；
 - 搜索引擎的检索程序无法解读，不利于SEO;
@@ -650,3 +675,28 @@ console.log(curry(add,1,2,3)(1)(2)(3,4,5,5)());//26
 - 处于HTML文档的头部的<!DOCTYPE>声明不是一个HTML标签，是一个用于告诉浏览器当前HTMl版本的指令，指示web浏览器使用对应的HTML版本编写的只能进行解析。
 - 由于HTML4.01基于SGML，所以在HTML4.01中<!DOCTYPE>声明指向一个DTD（文档类型定义），DTD指定了标记规则以保证浏览器正确渲染内容。HTML5不基于SGML，所以不用指定DTD。
 - <!DOCTYPE html>兼容所有HTML的历史版本和最新的HTML5版本。如果DOCTYPE不存在或格式错误，文档会以兼容模式呈现，浏览器会使用较低的标准模式来解析HTML。
+
+
+### 原⽣JS DOM操作方法汇总
+- **创建节点**
+  - 创建一个由tagName决定的HTML元素： document.createElement(tagName)
+  - 创建文本节点： document.createTextNode(data) 
+  - 创建一个空白的文档片段： document.createDocumentFragment() 
+- **节点选择**
+  - 返回获取到的元素： document.querySelector(selectors) 
+  - 返回获取到的元素列表： document.querySelectorAll(selectors) 
+  - 根据元素ID获取元素： document.getElementById() 
+  - 根据元素标签名获取元素： document.getElementByTagName() 
+  - 根据元素name属性获取元素： document.getElementByName() 
+  - 根据元素类名获取元素： document.getElementByClassName() 
+- **获取DOM元素offset/client/scroll**
+  - **offset**：只读属性，指偏移，包括这个元素在文档中占用的所有显示宽度，包括滚动条、padding、border，不包括overflow隐藏的部分，单位为像素。
+    - **offsetParent**：属性返回距离调用offsetParent的父级元素中最近的且是已进行过CSS定位的容器元素。如果这个容器元素未进行CSS定位（position），则属性取值为根元素的引用。
+    - **offsetLeft、offsetTop**：指当前元素相对于offsetParent属性指定的父元素的左边界/顶部的距离。
+    - **offsetWidth、offsetHeight**：指当前元素自身的绝对宽度/高度，不包括因overflow而未显示的部分。（border + padding + width/height）
+  - **scroll**：指滚动，包括overflow溢出的部分、padding，不包括滚动条、border和margin。
+    - **scrollWidth、scrollHeight**：获取对象的滚动宽度/高度，对象的实际宽度/高度；
+    - **scrollLeft、scrollTop**：设置或获取位于对象左边界/最顶端和窗口中目前可见内容的最左端/最顶端之间的距离。
+  - **client**：只读属性，指元素本身的可视内容，包括padding，不包括overflow隐藏的部分、滚动条、border。
+    - **clientWidth、clientHeight**：对象可见的宽度/高度，不包括滚动条等边线，会随窗口的显示大小改变。
+    - **clientLeft、clientTop**：元素周围边框的厚度，一般值是0，因为滚动条不会出现在顶部或者左侧。
