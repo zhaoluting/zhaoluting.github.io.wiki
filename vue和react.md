@@ -6,7 +6,7 @@
 - 都是JavaScript的UI框架，提供了响应式 (Reactive) 和组件化 (Composable) 的视图组件，专注于创造前端的富应用，将注意力集中保持在核心库，只有框架的骨架，其他的功能如路由、状态管理等是框架分离的组件。
 - 都使用了虚拟DOM(Virtual DOM，映射真实DOM的JavaScript对象)，但在实现上有点不同：
     - Vue宣称可以更快地计算出Virtual DOM的差异，这是由于它在渲染过程中，会跟踪每一个组件的依赖关系，不需要重新渲染整个组件树。
-    - 对于React，每当应用的状态被改变时，全部子组件都会重新渲染。当然，可以通过shouldComponentUpdate这个生命周期方法来进行控制，但Vue将此视为默认的优化。。
+    - 对于React，每当应用的状态被改变时，全部子组件都会重新渲染。当然，可以通过shouldComponentUpdate这个生命周期方法来进行控制，但Vue将此视为默认的优化。
 - 都有自己的构建工具，可以快速搭建开发环境。React可以使用Create React App (CRA)，而Vue对应的则是vue-cli和vue/cli。
 - 组件之间的通信都采用单向数据流(自上而下)。这是为了组件间更好的解耦，在开发中可能有多个子组件依赖于父组件的某个数据，假如子组件可以修改父组件数据的话，一个子组件变化会引发所有依赖这个数据的子组件发生变化，所以不推荐子组件修改父组件的数据，直接修改props会抛出警告。
 
@@ -71,7 +71,7 @@
 - 更快速：利用 key 的唯一性生成 map 对象来获取对应节点，比遍历方式更快：
 
 ## vue
-参考[Vue.js](https://cn.vuejs.org/)
+参考[Vue.js](https://cn.vuejs.org/)、[20+Vue面试题整理](https://juejin.cn/post/6844904084374290446)
 
 ### vue2.x生命周期
 > 推荐在 created 钩子函数中调用异步请求，一来能更快获取到服务端数据，二来ssr 不支持beforeMount、mounted钩子函数；在 mounted中可以访问操作 DOM。
@@ -112,6 +112,27 @@
   - 相比之下，每当触发重新渲染时，调用方法将总会再次执行函数。
 - **总结**：优先考虑使用computed，当需要在数据变化时执行异步或开销较大的操作时使用watch。当不希望有缓存时使用methods。
 
+**Computed工作流程**
+```javascript
+var vm = new Vue({
+  el: '#example',
+  data: {
+    message: 'Hello'
+  },
+  computed: {
+    // a computed getter
+    reversedMessage: function () {
+      // `this` points to the vm instance
+      return this.message.split('').reverse().join('')
+    }
+  }
+})
+```
+- data 属性初始化 getter setter。
+- computed 计算属性初始化，提供的函数将用作属性vm.reversedMessage的 getter。
+- 当首次获取reversedMessage计算属性的值时，设置Dep.target指向reversedMessage的watcher，Dep 开始依赖收集。
+- 在执行 message getter 方法时，如果 Dep 处于依赖收集状态，则判定 message 为 reversedMessage 的依赖，并建立依赖关系。
+- 当 message 发生变化时，根据依赖关系，触发 reverseMessage 的重新计算。
 
 ### 指令 (Directives) 
 - 指令是带有`v-`前缀的特殊特性。指令特性的值预期是单个JavaScript表达式(v-for是例外)。指令的职责是：当表达式的值改变时，将其产生的连带影响响应式地作用于DOM。
@@ -246,8 +267,8 @@ mixins和extends是为了拓展组件;
 
 ### Vue 数组和对象更新后页面 DOM 不更新
 Vue监听不到深层次的对象属性或者数组值的改变：
-- 当使用索引直接改变或者设置一个项时，例如：vm.items[index] = newvalue
-- 当修改数组的长度时，例如：vm.items.lenght = newValue
+- 当使用索引直接改变或者设置一个项时，例如：`vm.items[index] = newvalue`
+- 当修改数组的长度时，例如：`vm.items.lenght = newValue`
 - 对象属性的添加或删除
 
 **原因**：`Object.defineProperty` 本身可以监控到数组下标的变化，但是 Vue 在性能 / 体验的性价比考虑下放弃了这个特性。
@@ -294,19 +315,6 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
 })
 ```
 
-#### Object.defineProperty VS Proxy
-1. Object.defineProperty（ES5）的特点：
-   - 只能劫持对象的属性直接修改，需要深度遍历，且新增属性时需要重新遍历对象来对其新增属性进行劫持。
-   - 无法监控到数组下标的变化，当监控数组数据对象时，实质上是监控数组地址，地址不变就不会被监测到。
-   - 兼容性好，支持 IE9。
-2. Proxy（ES6）的特点：
-   - Proxy是直接代理对象，不需要遍历，也不需要像vue2.x那样进行 hack。
-   - proxy可以直接监听对象而非属性，也可以直接监听数组的变化。
-   - Proxy 返回的是一个新对象，可以只操作新的对象达到劫持目的，而Object.defineProperty只能遍历对象属性直接修改。
-   - proxy的拦截方法比Object.defineProperty多，比如apply、ownKey、has、deleteProperty等。
-   - 作为新标准，浏览器厂商势必会对其进行持续优化。
-   - 兼容性是块硬伤，目前还没有完整的 polyfill 方案，也是vue2.x没有采用的原因。
-
 ### 组件中 data 为什么是一个函数
 > 为什么组件中的 data 必须是一个函数，然后 return 一个对象，而 new Vue 实例里，data 可以直接是一个对象？
 
@@ -336,6 +344,7 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
 - 改变 store 中的状态的唯一途径就是显式地提交  (commit) mutation。这样使得我们可以方便地跟踪每一个状态的变化。
 - Vuex的原理是通过`new Vue`产生实例，达到响应式数据变化的目的。
 - abstract模式：是使用一个不依赖于浏览器的浏览历史虚拟管理后端。不在浏览器的环境下，会自动切换成abstract模式，适用于在原生端和nodejs中使用。原理是使用一个数组stack模拟浏览器历史记录栈的功能。
+- 用户 --dispatch--> action --commit--> mutation --change--> state --触发--> 页面的更新
 
 **主要包括以下几个模块：**
 - **State**：定义了应用状态的数据结构，可以在这里设置默认的初始状态。
@@ -343,6 +352,11 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
 - **Mutation**：是唯一更改 store 中状态的方法，且必须是同步函数。要唤醒一个mutation handler，你需要以相应的type调用`store.commit`方法。
 - **Action**：用于提交 mutation，而不是直接变更状态，可以包含任意异步操作。Action 通过`store.dispatch`方法触发。
 - **Module**：允许将单一的 Store 拆分为多个 store 且同时保存在单一的状态树中。
+
+**实现原理：**
+- install过程中：会混入beforeCreate，执行$store指向options中初始化的store对象
+- 在store的实例化过程中，会调用moduleCollection类构件模块树，以及执行installModule方法递归遍历每个模块，进行各模块的getters，mutations，actions初始化
+- 之后会进行state与getters关联的搭建，利用vue的computed属性实现，通过在内部实例化一个Vue，在data中设置$$state以及通过将getters方法设置为computed。在Store类中，设置state的get方法，指向store._vm.$$state。以此实现state与getters的关联
 
 #### vue-router
 - 单页应用SPA路由描述的是URL与UI之间的映射关系。这种映射是单向的，在无需刷新页面的情况下URL变化引起UI更新。
@@ -361,6 +375,7 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
 - 添加新路由`router.addRoutes(routes)`，原理是：
   - addRoutes方法中，主要调用了matcher.addRoutes方法，而addRoutes方法实际只调用了createRouteMap方法。
   - 这个方法中，主要是根据传入的配置信息，构建路由映射表和名称映射表，创建各个路由的Record对象
+- **原理**：通过混入beforeCreate实现，路由的绑定和监听操作。初始化router。调用Vue工具类方法defineReactive，当router发生改变时，页面能及时响应更新。最后通过registerInstance来实现对router-view的挂载操作。
 
 ### vue3.0的更新
 [值得注意的新特性](https://v3.cn.vuejs.org/guide/migration/introduction.html)
@@ -372,21 +387,40 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
 参考：[剖析Vue原理&实现双向绑定MVVM](https://segmentfault.com/a/1190000006599500)  
 目前几种主流的mvc(vm)框架都实现了单向数据绑定，而我所理解的双向数据绑定无非就是在单向绑定的基础上给可输入元素（input、textare等）添加了input/change事件，来动态修改model和 view，并没有多高深。所以无需太过介怀是实现的单向或双向绑定。
 
-**实现双向绑定Proxy比defineproperty优劣如何?**  
+
+**Object.defineProperty VS Proxy**  
 [实现双向绑定Proxy比defineproperty优劣如何?](https://www.jianshu.com/p/2df6dcddb0d7)
 
-**实现数据绑定的做法有大致如下几种：**
-- **发布者-订阅者模式(backbone.js)**: 一般通过sub, pub的方式实现数据和视图的绑定监听，更新数据方式通常做法是 vm.set('property',value)。
-- **脏值检查(angular.js)**:通过脏值检测的方式比对数据是否有变更，来决定是否更新视图，最简单的方式就是通过 setInterval() 定时轮询检测数据变动，angular只有在指定的事件触发时进入脏值检测，大致如下：DOM事件、XHR响应事件、浏览器Location变更事件、Timer事件、执行digest()或apply()。
-- **数据劫持(vue.js)**:vue.js则是采用数据劫持结合发布者-订阅者模式的方式，通过Proxy或Object.defineProperty（直接在一个对象上定义一个新属性，或者修改一个已经存在的属性，并返回这个对象）来劫持各个属性的setter、getter，在数据变动时发布消息给订阅者，触发相应的监听回调。
+1. Object.defineProperty（ES5）的特点：
+   - 只能劫持对象的属性直接修改，需要深度遍历，且新增属性时需要重新遍历对象来对其新增属性进行劫持。
+   - 无法监控到数组下标的变化，当监控数组数据对象时，实质上是监控数组地址，地址不变就不会被监测到。
+   - 兼容性好，支持 IE9。
+2. Proxy（ES6）的特点：
+   - Proxy是直接代理对象，不需要遍历，也不需要像vue2.x那样进行 hack。
+   - proxy可以直接监听对象而非属性，也可以直接监听数组的变化。
+   - Proxy 返回的是一个新对象，可以只操作新的对象达到劫持目的，而Object.defineProperty只能遍历对象属性直接修改。
+   - proxy的拦截方法比Object.defineProperty多，比如apply、ownKey、has、deleteProperty等。
+   - 作为新标准，浏览器厂商势必会对其进行持续优化。
+   - 兼容性是块硬伤，目前还没有完整的 polyfill 方案，也是vue2.x没有采用的原因。
 
-**vue.js的双向绑定实现思路：**
+
+**实现数据绑定的做法有大致如下几种：**
+- **发布者-订阅者模式(backbone.js)**: 一般通过sub, pub的方式实现数据和视图的绑定监听，更新数据方式通常做法是`vm.set('property',value)`。
+- **脏值检查(angular.js)**:通过脏值检测的方式比对数据是否有变更，来决定是否更新视图，最简单的方式就是通过`setInterval()`定时轮询检测数据变动，angular只有在指定的事件触发时进入脏值检测，大致如下：DOM事件、XHR响应事件、浏览器Location变更事件、Timer事件、执行digest()或apply()。
+- **数据劫持(vue.js)**:vue.js则是采用数据劫持结合发布者-订阅者模式的方式，通过Proxy或`Object.defineProperty`（直接在一个对象上定义一个新属性，或者修改一个已经存在的属性，并返回这个对象）来劫持各个属性的setter、getter，在数据变动时发布消息给订阅者，触发相应的监听回调。
+
+**vue2的双向绑定实现思路：**
 vue原理上不支持双向绑定，v-model 只是通过监听 DOM 事件实现的语法糖。vue是数据劫持和观察者模式结合的一种数据绑定模式。
 
 1. 实现一个数据监听器Observer，对数据对象的所有属性进行监听。Observer会将vue.data进行深度递归遍历，利用Object.defineProperty进行数据劫持，即都加上setter（数据变化时通知对应订阅者并触发更新）和getter（在dep队列中添加订阅者）。
-2. 实现一个指令解析器Compile，主要功能是解析模板指令，将模板中的变量(如{{}}与v-**)替换成数据，生成AST抽象语法树，编译成Virtual Dom，渲染视图，并将每个指令对应的节点绑定更新函数，添加监听数据的订阅者。
+2. 实现一个指令解析器Compile，主要功能是解析模板指令，将模板中的变量(如`{{}}`与`v-**`)替换成数据，生成AST抽象语法树，编译成Virtual Dom，渲染视图，并将每个指令对应的节点绑定更新函数，添加监听数据的订阅者。
 3. 实现一个订阅者Watcher，作为连接Observer和Compile的桥梁。实例化Watcher时，强行触发属性定义的getter方法，从而在属性订阅器dep队列中添加当前watcher实例，当属性变动发出dep.notice()通知时，实例调用自身的update()方法，并触发Compile中绑定的回调，从而更新视图。
 4. MVVM作为数据绑定的入口，整合Observer、Compile和Watcher三者，通过Observer来监听自身model数据变化，通过Compile来解析编译模板指令，最终利用Watcher搭起Observer和Compile之间的通信桥梁，达到数据变化 -> 视图更新、视图交互变化(input) -> 数据model变更的双向绑定效果。
+
+**Vue3.x响应式数据原理：**
+- Vue3.x改用Proxy替代Object.defineProperty。因为Proxy可以直接监听对象和数组的变化，并且有多达13种拦截方法。并且作为新标准将受到浏览器厂商重点持续的性能优化。
+- 判断当前Reflect.get的返回值是否为Object，如果是则再通过reactive方法包装成proxy返回， 这样就实现了深度观测。
+- 我们可以判断key是否为当前被代理对象target自身属性，也可以判断旧值与新值是否相等，只有满足以上两个条件之一时，才有可能执行trigger。
 
 
 ## vue性能优化
@@ -419,7 +453,9 @@ vue原理上不支持双向绑定，v-model 只是通过监听 DOM 事件实现�
 ## 其他
 - `$nextTick`：在下次DOM更新循环结束之后执行延迟回调。vue分别用Promise、Observe、setTimeout、setImmediate等方法定义了一个异步方法。
 - **插件开发**：通过`Vue.use`来注册插件。如果插件是一个对象，必须提供install方法。如果插件是一个函数，它会被作为install方法。install方法调用时会将vue作为参数传入。
-
+- **vite**：
+  - 利用浏览器内置 ES Module 的支持(script 标签加上属性 type="module" 即可)，浏览器直接向 dev server 逐个请求各个模块，而不需要提前把所有文件打包。
+  - 借助 esbuild 超快的编译速度把第三方库进行预构建，一方面将零散的文件打到一起，减少网络请求，另一方面全面转换为 ESM 模块语法，以适配浏览器内置的 ESM 支持。
 
 --- 
 
@@ -458,7 +494,7 @@ vue原理上不支持双向绑定，v-model 只是通过监听 DOM 事件实现�
 
 
 **第三阶段：销毁**
-- componentWillUnmount：会在组件卸载及销毁之前直接调用。在此方法中执行必要的清理操作，例如，清除 timer，取消网络请求或清除在 componentDidMount() 中创建的订阅等。
+- `componentWillUnmount()`：会在组件卸载及销毁之前直接调用。在此方法中执行必要的清理操作，例如，清除 timer，取消网络请求或清除在 componentDidMount() 中创建的订阅等。
 
 **错误处理**
 - `static getDerivedStateFromError()`：此生命周期会在后代组件抛出错误后被调用。 它将抛出的错误作为参数，并返回一个值以更新 state。

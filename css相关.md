@@ -18,9 +18,9 @@
 
 ### 引入 CSS 的方式
 - 内联方式：直接在 HTML 标签中的 style 属性中添加 CSS。
-- 嵌入方式：在 HTML 头部中的 <style\> 标签下书写 CSS 代码。
-- 链接方式(推荐)：使用 HTML 头部的 <head> 标签引入外部的 CSS 文件：<link rel="stylesheet" type="text/css" href="style.css">。
-- 导入方式(不推荐)：使用 CSS 规则引入外部 CSS 文件：<style>@import url(style.css);</style>。
+- 嵌入方式：在 HTML 头部中的 `<style>`标签下书写 CSS 代码。
+- 链接方式(推荐)：使用 HTML 头部的 `<head>`标签引入外部的 CSS 文件：`<link rel="stylesheet" type="text/css" href="style.css">`。
+- 导入方式(不推荐)：使用 CSS 规则引入外部 CSS 文件：`<style>@import url(style.css);</style>`。
 
 
 
@@ -44,7 +44,7 @@
 - transform（变形）：用于元素进行旋转、缩放、移动或倾斜。
 - translate（移动）：translate只是transform的一个属性值，即移动。
 
-### canvas 和 svg 常用API
+### canvas 和 svg
 
 
 ## 布局模型
@@ -72,8 +72,8 @@ BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，
 - (推荐)在浮动元素的末尾添加一个空元素。除了`clear：both`用来闭合浮动的，其他代码无非都是为了隐藏掉content生成的内容。
 
 ```css
-// 全浏览器通用的clearfix方案【推荐】
-.clearfix::before, .clearfix::after { // 加入:before以解决现代浏览器上边距折叠的问题
+/* 全浏览器通用的clearfix方案【推荐】*/
+.clearfix::before, .clearfix::after { /* 加入:before以解决现代浏览器上边距折叠的问题 */
   content: " ";
   display: table;
 }
@@ -81,7 +81,7 @@ BFC(Block Formatting Context)是Web页面中盒模型布局的CSS渲染模式，
   clear: both;
 }
 .clearfix {
-  *zoom: 1; // IE浏览器的专有属性，它可以设置或检索对象的缩放比例。
+  *zoom: 1; /* IE浏览器的专有属性，它可以设置或检索对象的缩放比例。*/
 }
 ```
 
@@ -197,9 +197,7 @@ static、relative没有脱离文档流。
 
 
 ### Flexbox弹性布局
-Flexbox弹性布局是一个一维布局系统（行或列），主要思想是让容器有能力让其子项目能够改变其宽度、高度(甚至顺序)，以最佳方式填充可用空间。  
-参考文章：[CSS3 Flexbox 布局完全指南(图解 Flexbox 布局详细教程)](https://www.css88.com/archives/8629)
-
+Flexbox弹性布局是一个一维布局系统（行或列），主要思想是让容器有能力让其子项目能够改变其宽度、高度(甚至顺序)，以最佳方式填充可用空间。
 - **flex容器**(flex container)：所有项的直接父级元素，需设置display: flex
 - **flex子元素**(flex item)：flex容器的子元素。
 - **主轴**(main axis)：flex 项沿着主轴排布，主轴不一定是水平的，主轴是水平还是垂直取决于 flex-direction属性。
@@ -225,7 +223,7 @@ Flexbox弹性布局是一个一维布局系统（行或列），主要思想是�
     
     /* 定义了flex项沿交叉轴（垂直于主轴）上的对齐方式。
     align-items: flex-start靠交叉轴开始位置 | flex-end靠交叉轴结束位置 | center靠交叉轴居中 | baseline按文字基线对齐 | stretch(默认值)拉伸 flex 项以填充整个容器;*/
-    align-items: start;
+    align-items: flex-start;
 }
 
 /* 子元素 flex项 */
