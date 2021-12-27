@@ -1,5 +1,3 @@
-
-
 ## vue与react
 ### 两者比较
 **相似之处：**
@@ -376,6 +374,7 @@ vm.userProfile = Object.assign({}, vm.userProfile, {
   - addRoutes方法中，主要调用了matcher.addRoutes方法，而addRoutes方法实际只调用了createRouteMap方法。
   - 这个方法中，主要是根据传入的配置信息，构建路由映射表和名称映射表，创建各个路由的Record对象
 - **原理**：通过混入beforeCreate实现，路由的绑定和监听操作。初始化router。调用Vue工具类方法defineReactive，当router发生改变时，页面能及时响应更新。最后通过registerInstance来实现对router-view的挂载操作。
+- 动态路由配置
 
 ### vue3.0的更新
 [值得注意的新特性](https://v3.cn.vuejs.org/guide/migration/introduction.html)
@@ -456,6 +455,8 @@ vue原理上不支持双向绑定，v-model 只是通过监听 DOM 事件实现�
 - **vite**：
   - 利用浏览器内置 ES Module 的支持(script 标签加上属性 type="module" 即可)，浏览器直接向 dev server 逐个请求各个模块，而不需要提前把所有文件打包。
   - 借助 esbuild 超快的编译速度把第三方库进行预构建，一方面将零散的文件打到一起，减少网络请求，另一方面全面转换为 ESM 模块语法，以适配浏览器内置的 ESM 支持。
+- vue-loader：[官网](https://vue-loader.vuejs.org/zh/)
+
 
 --- 
 
